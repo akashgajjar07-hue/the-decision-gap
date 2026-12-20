@@ -102,4 +102,5 @@ body.clean .copy,body.clean .deck,body.clean .tag3,body.clean .pin,body.clean .c
 .replay{flex:none;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:rgba(227,235,244,.08);color:var(--titanium);font-size:13px}
 .replay:hover{background:rgba(227,235,244,.14)}
 @media (min-width:1101px) and (max-height:819px){.hero .thesis{display:none}}
-@media (max-width:860px){.canvasbox{aspect-ratio:5/4}}
+@media (max-width:860px){.canvasbox{aspect-ratio:4/5}.pin{min-height:28px;font-size:12px}}
+@media (min-width:1101px){.hero.panel-open .deck{visibility:hidden}}

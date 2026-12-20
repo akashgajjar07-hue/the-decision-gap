@@ -45,6 +45,8 @@ for (const url of ['', 'evidence.html']) {
   await p.goto(BASE, { waitUntil: 'networkidle' }); await p.waitForTimeout(5000);
   const on = await p.evaluate(() => document.querySelector('.hero')?.classList.contains('gl-on') && !!window.__dg?.ready);
   check('hero: WebGL scene starts and replaces the poster', !!on);
+  const platesOk = await p.waitForFunction(() => window.__dg?.plates?.analyst && window.__dg?.plates?.robot, null, { timeout: 30000 }).then(() => true, () => false);
+  check('hero: both ATLAS character plates load and replace the coded figures', platesOk);
   // labels follow 3D points while the scene moves, so pause motion first (as a reader would to click a moving label)
   await p.click('#pause'); await p.waitForTimeout(300);
   check('hero: "Pause motion" stops the scene', await p.evaluate(() => document.querySelector('#pause').getAttribute('aria-pressed') === 'true'));

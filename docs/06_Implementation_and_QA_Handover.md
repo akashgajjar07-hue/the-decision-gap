@@ -8,7 +8,7 @@ Project 08 — The Decision Gap. Owner: Akash Gajjar. Built Dec 20, 2026 as a pr
 |---|---|---|
 | Story page | `index.html` | Hero, 30-second findings, 01 The order that never came, 02 One phone call, 03 Six questions (framework and Known / Assumed / Unknown), 04 Seven investigations, 05 Decision Room, 06 Human and machine, 07 Evidence |
 | Evidence Room | `evidence.html` | Daylight page: methods, benchmark table, 38-claim register with filters, 24 corrections (7 from the final review), 50 searchable sources, glossary, downloads, credits |
-| 3D hero | `src/hero/hero3d.js` | Second-pass prototype from the creative work, taken in unchanged apart from import paths, the WebGL fallback and the plate path. A still poster shows first and whenever WebGL is off, Save-Data is on or `?poster` is in the address |
+| 3D hero | `src/hero/hero3d.js` | The creative work's hero with the ATLAS character plates loaded by default (`public/plates/`; `?coded` shows the old coded figures). Site edits are marked `site:` in the file. A still poster shows first and whenever WebGL is off, Save-Data is on or `?poster` is in the address |
 | Charts | `src/lib/charts.ts` | Six hand-built SVG chart types with tooltips, keyboard focus and a table view under each |
 | Data | `scripts/build_data.py` → `src/data/evidence.json`, `public/downloads/` | Every number comes from the approved files in `data/source/`; hashes in `data/SOURCE_SHA256.txt` |
 | Excel toolkit | `public/downloads/the-decision-gap-toolkit.xlsx` | Eight sheets, formulas live; 23 key cells match Python after LibreOffice recalculation |
@@ -25,7 +25,7 @@ python3 scripts/build_workbook.py && python3 scripts/check_workbook.py --write  
 npm test           # 49 number and meaning checks
 npm run build      # type check, then build to dist/
 npm run preview    # http://localhost:4173
-npm run qa         # 54 browser checks (see qa/README.md)
+npm run qa         # 55 browser checks (see qa/README.md)
 ```
 
 ## 3. Decisions made during the build
@@ -39,7 +39,7 @@ npm run qa         # 54 browser checks (see qa/README.md)
 
 ## 4. QA results (headless Chromium 131, Dec 20)
 
-After the final review: 54 of 54 browser checks pass, and 49 of 49 number and meaning checks pass.
+After final closure: 55 of 55 browser checks pass (including both character plates loading), and 49 of 49 number and meaning checks pass.
 
 | Area | Result |
 |---|---|
@@ -62,8 +62,8 @@ Every section was also reviewed by eye at 1440 and 390 px, and the hero at 1440�
 - **Real graphics cards.** All WebGL ran in software, so frame rate is unmeasured. The hero caps pixel ratio at 1.75, drops the mirror floor on narrow screens and stops rendering off screen.
 - **Screen readers** were not tested. The structure, labels, live regions and table views are in place, but a VoiceOver pass on the Mac is still needed.
 - **External links** were not fetched from this environment.
-- **The two figures in the hero** are still the weakest part of the art, as the creative handover says. No image generator or suitable licensed character model was available. Generated plates can be dropped into `public/plates/` and shown with `?plates`; any third-party asset must be CC0 or CC-BY and recorded in `docs/ASSET_LICENCES.md`.
-- **On phones the hero crops the figures**; the table and its labels stay readable.
+- **Character plates:** ATLAS returned 1254 px images, so the robot is upscaled about 1.5× and the analyst about 1.18× to the 2048 px plate. This is not visible at hero size; a native 2048 px regeneration would be sharper on very large screens.
+- **Framing:** on phones (4:5 scene) both characters are in frame, with the edges of their shoulders cut. On wide desktop screens the robot's far shoulder touches the right edge.
 
 ## 6. Final review changes (Akash and Atlas, Dec 20)
 
@@ -85,7 +85,14 @@ Applied as one pass on the same build. Values did not change; wording, one bound
 
 The corrected claim register, approved numbers and correction log are built from the research originals plus `data/claim_corrections.csv`, so every change is listed with its reason and the originals stay untouched.
 
-## 7. Before publishing (needs Akash)
+## 7. Final closure (Dec 20 evening)
+
+- The ATLAS character plates are the default hero art (`public/plates/`, 2048 × 2048, SHA-256 matching the creative handoff). Framing, breathing motion, the amber ring fix and the hidden lens panel behind the open order follow `creative/handoff/hero-plates/INTEGRATE.md`.
+- New posters were rendered from this site's own hero with both plates loaded: `hero-poster.jpg` for desktop and `hero-poster-mobile.jpg` (4:5) for phones. The closing scene uses the same still.
+- Credits now name the artwork's origin: original AI-generated art, OpenAI ChatGPT Image Generation, 20 December 2026; both characters are fictional.
+- Research files, claim register, Excel toolkit, source code and evidence documents are unchanged by this pass.
+
+## 8. Before publishing (needs Akash)
 
 1. Look through the preview and approve it, or send changes.
 2. Create a new repository under his own GitHub account and push from his Mac. Every commit in the local history credits AI assistance.

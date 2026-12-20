@@ -340,7 +340,7 @@ const GAP_POS = orderRoute.curve.getPoint(0.55).clone();
   const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.05, 0.5, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#FFB347', transparent: true, opacity: 0.07, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false }));
   beam.position.copy(GAP_POS).add(new THREE.Vector3(0, 0.25, 0)); beam.name = 'beam'; gap.add(beam);
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.012, 8, 64), new THREE.MeshBasicMaterial({ color: '#FFB347' })); ring.rotation.x = Math.PI / 2; ring.position.copy(GAP_POS).setY(TABLE_Y + 0.01); ring.name = 'ring'; gap.add(ring);
-  const wave = ring.clone(); wave.material = new THREE.MeshBasicMaterial({ color: '#FFB347', transparent: true, opacity: 0.6 }); wave.name = 'wave'; gap.add(wave);
+  const wave = ring.clone(); wave.material = new THREE.MeshBasicMaterial({ color: '#FFB347', transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }); wave.name = 'wave'; gap.add(wave);
 }
 const planMarker = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.07, 0.07), new THREE.MeshBasicMaterial({ color: '#6DE3F9', wireframe: true }));
 const seenMarker = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.06, 0.06), new THREE.MeshStandardMaterial({ color: '#e3ebf4', emissive: '#6DE3F9', emissiveIntensity: 0.2 }));
@@ -445,15 +445,18 @@ function buildFigure(name) {
 buildFigure('analyst'); buildFigure('robot');
 // the figures stay out of the floor's reflection, so their bodies can fade into the dark cleanly
 for (const k of ['analyst', 'robot']) figures[k].holder.traverse(o => { o.layers.set(1); o.renderOrder = 5; });
-// generated character plates (see Character_plate_prompts.md) replace the coded layers when present: ?plates
-if (location.search.includes('plates')) {
+// ATLAS character plates (original AI-generated art, see docs/ASSET_LICENCES.md) replace the coded figures
+// once they load. ?coded keeps the coded figures, for comparison. (Second creative handoff, hero-plates/INTEGRATE.md.)
+const plates = {}, PLATE_H = 3.6;
+const PLATE_POS = { analyst: new THREE.Vector3(-2.55, 3.48, -0.35), robot: new THREE.Vector3(2.55, 3.48, -0.35) };
+if (!location.search.includes('coded')) {
   const tl = new THREE.TextureLoader();
-  for (const [k, file, flip] of [['analyst', import.meta.env.BASE_URL + 'plates/analyst_plate.png', 1], ['robot', import.meta.env.BASE_URL + 'plates/robot_plate.png', 1]]) {
-    tl.load(file, tex => {
-      tex.colorSpace = THREE.SRGBColorSpace;
-      const H = 2.9, plate = new THREE.Mesh(new THREE.PlaneGeometry(H, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false }));
+  for (const k of ['analyst', 'robot']) {
+    tl.load(import.meta.env.BASE_URL + 'plates/' + k + '_plate.png', tex => {
+      tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      const H = PLATE_H, plate = new THREE.Mesh(new THREE.PlaneGeometry(H, H), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.004, depthWrite: false, toneMapped: false, color: k === 'analyst' ? new THREE.Color(1.08, 1.08, 1.1) : new THREE.Color(0.92, 0.95, 1) }));
       plate.position.set((k === 'analyst' ? -0.1 : 0.1) * H, -0.42 * H, 0); plate.layers.set(1); plate.renderOrder = 5;
-      figures[k].g.visible = false; figures[k].holder.add(plate); draw(true);
+      figures[k].g.visible = false; figures[k].holder.add(plate); plates[k] = plate; frame();
     }, undefined, () => {});
   }
 }
@@ -497,12 +500,12 @@ function frame() {
   camera.fov = narrow ? 34 : 26;
   const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
   // site: a little wider on phones and wide screens so neither figure is cut at the edge
-  const span = narrow ? 7.4 : deckLeftQ.matches ? 7.6 : 6.9, D = span / (((w - ui) / w) * 2 * Math.tan(hf));
+  const wide = plates.analyst || plates.robot, span = narrow ? (wide ? 5.3 : 7.4) : deckLeftQ.matches ? (wide ? 8.3 : 7.6) : (wide ? 8.6 : 6.9), D = span / (((w - ui) / w) * 2 * Math.tan(hf));
   lookAt.set(0, narrow ? 1.75 : 1.6, 0);
   camBase.copy(lookAt).addScaledVector(VIEW_DIR, D);
-  camera.setViewOffset(w, h, -ui / 2, h * (narrow ? 0.04 : deckLeftQ.matches ? -0.06 : 0.09), w, h);
+  camera.setViewOffset(w, h, -ui / 2, h * (narrow ? (wide ? -0.1 : 0.04) : deckLeftQ.matches ? -0.06 : 0.09), w, h);
   camera.updateProjectionMatrix();
-  figures.analyst.holder.position.copy(FIGPOS.analyst); figures.robot.holder.position.copy(FIGPOS.robot);
+  for (const k of ['analyst', 'robot']) { figures[k].holder.position.copy(plates[k] ? PLATE_POS[k] : FIGPOS[k]); if (plates[k] && narrow) figures[k].holder.position.x *= 0.84; }
   for (const t of tags) if (t.wide) t.el.classList.toggle('gone', narrow);
   draw(true);
 }
@@ -583,8 +586,8 @@ const results = {
 };
 function setStatus(s) { status = s; panel.querySelectorAll('.st button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); out.innerHTML = '<b>' + results[s][0] + '</b><p>' + results[s][1] + '</p>'; applyState(); }
 panel.querySelectorAll('.st button').forEach(b => b.addEventListener('click', () => setStatus(b.dataset.s)));
-function openPanel() { panel.hidden = false; tGap.setAttribute('aria-expanded', 'true'); tGap.querySelector('.open').textContent = 'Close the order'; $('#copy').classList.add('dim'); if (day <= DUE) { day = 9; stopPlay(); } setStatus('unknown'); panel.querySelector('.st [aria-pressed=true]').focus(); }
-function closePanel() { panel.hidden = true; tGap.setAttribute('aria-expanded', 'false'); tGap.querySelector('.open').textContent = 'Open the order'; $('#copy').classList.remove('dim'); setStatus('unknown'); tGap.focus(); }
+function openPanel() { box.closest('.hero').classList.add('panel-open'); panel.hidden = false; tGap.setAttribute('aria-expanded', 'true'); tGap.querySelector('.open').textContent = 'Close the order'; $('#copy').classList.add('dim'); if (day <= DUE) { day = 9; stopPlay(); } setStatus('unknown'); panel.querySelector('.st [aria-pressed=true]').focus(); }
+function closePanel() { box.closest('.hero').classList.remove('panel-open'); panel.hidden = true; tGap.setAttribute('aria-expanded', 'false'); tGap.querySelector('.open').textContent = 'Open the order'; $('#copy').classList.remove('dim'); setStatus('unknown'); tGap.focus(); }
 tGap.addEventListener('click', () => panel.hidden ? openPanel() : closePanel());
 $('#close').addEventListener('click', closePanel);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) closePanel(); });
@@ -664,7 +667,8 @@ function step(t, once) {
     const wave = gap.getObjectByName('wave'); const k = (s * 0.5) % 1; wave.scale.setScalar(1 + k * 1.6); wave.material.opacity = 0.6 * (1 - k);
     gap.getObjectByName('crate').position.y = GAP_POS.y + 0.55 + Math.sin(s * 1.1) * 0.025;
     figures.robot.g.userData.eye.opacity = 0.75 + 0.25 * Math.sin(s * 1.6);
-    figures.analyst.holder.position.y = FIGPOS.analyst.y + Math.sin(s * 0.5) * 0.006;
+    figures.analyst.holder.position.y = (plates.analyst ? PLATE_POS : FIGPOS).analyst.y + Math.sin(s * 0.5) * 0.006;
+    figures.robot.holder.position.y = (plates.robot ? PLATE_POS : FIGPOS).robot.y + Math.sin(s * 0.42 + 1.3) * 0.005;
   } else {
     ship.position.copy(seaCurve.getPoint(0.35)); plane.position.copy(flightCurve.getPoint(0.6));
     for (const r of routes) r.pulses.forEach((p, i) => p.m.position.copy(r.curve.getPoint(0.25 + i * 0.5)));
@@ -694,7 +698,7 @@ narrowQ.addEventListener('change', frame); deckLeftQ.addEventListener('change', 
 frame();
 applyState();
 if (reduce.matches) { day = 9; applyState(); } else { setTimeout(() => play(9), 1200); start(); }
-window.__dg = { ready: true, scene, shafts, room, world };
+window.__dg = { ready: true, scene, shafts, room, world, plates, gap };
 if (location.hash === '#clean') document.body.classList.add('clean');
 return true;
 }

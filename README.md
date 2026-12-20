@@ -61,6 +61,6 @@ The seven earlier projects are linked at pinned commits and were not modified.
 
 ## Credits
 
-Akash Gajjar directed the project, chose its questions and approved each stage. AI tools (ChatGPT and Claude) carried out much of the research, simulation code, re-analysis, writing, website code and testing under his direction. Scenes and figures are original and made in code.
+Akash Gajjar directed the project, chose its questions and approved each stage. AI tools (ChatGPT and Claude) carried out much of the research, simulation code, re-analysis, writing, website code and testing under his direction. Scenes and charts are original and made in code. The two hero characters are original AI-generated artwork (OpenAI ChatGPT Image Generation, 20 December 2026); both are fictional.
 
 Licence: MIT for the site code. Third-party licences in `docs/ASSET_LICENCES.md`.
