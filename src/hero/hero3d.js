@@ -1,6 +1,7 @@
 // Real-time 3D hero. Ported from the approved creative prototype creative/prototypes/hero-3d.html
 // (second pass, Dec 20; three.js r170). Original scene code; all geometry, outlines and textures are made in code.
-// To take a newer prototype: copy its module script here, change the import paths and the WebGL catch, keep the wrapper.
+// To take a newer prototype: copy its module script here, change the import paths and the WebGL catch, keep the wrapper,
+// and re-apply the site edits marked 'site:' (ledger words, panel wording for a late order, Replay button).
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -495,7 +496,8 @@ function frame() {
   const ui = narrow ? 0 : Math.min(w * 0.33, 470) + Math.max(w * 0.03, 16) + 48;
   camera.fov = narrow ? 34 : 26;
   const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-  const span = narrow ? 6.0 : deckLeftQ.matches ? 6.3 : 6.9, D = span / (((w - ui) / w) * 2 * Math.tan(hf));
+  // site: a little wider on phones and wide screens so neither figure is cut at the edge
+  const span = narrow ? 7.4 : deckLeftQ.matches ? 7.6 : 6.9, D = span / (((w - ui) / w) * 2 * Math.tan(hf));
   lookAt.set(0, narrow ? 1.75 : 1.6, 0);
   camBase.copy(lookAt).addScaledVector(VIEW_DIR, D);
   camera.setViewOffset(w, h, -ui / 2, h * (narrow ? 0.04 : deckLeftQ.matches ? -0.06 : 0.09), w, h);
@@ -507,7 +509,8 @@ function frame() {
 
 // ---------- state: lens, day, order status ----------
 const caps = {
-  all: '<b>All three look equally certain to the model.</b> That is the decision gap: a guess and a fact go into the calculation with the same weight.',
+  // site: describe the demonstrated ordering rule, not models in general
+  all: '<b>The ordering rule here counts all three the same way.</b> An unconfirmed order goes into its sum exactly like stock on the shelf. That is the decision gap.',
   known: '<b>Known:</b> counted, confirmed or seen. Stock on the shelf, deliveries that arrived.',
   assumed: '<b>Assumed:</b> taken as true without checking. Fixed lead times, schedules, and that “inbound” means “arriving”.',
   unknown: '<b>Unknown:</b> the 200-unit order is overdue and nobody has confirmed it. Is it late, or lost?'
@@ -564,14 +567,18 @@ function applyState() {
   $('#gapTxt').textContent = day <= LAST ? 'On its way · due day 6' : day < DUE ? 'No scan since day 3' : day === DUE ? 'Due today · nothing yet' : 'Overdue. Status unconfirmed.';
   $('#tAnalyst').classList.toggle('off', day <= DUE);
   $('#recTxt').textContent = status === 'lost' ? 'Order 200 units.' : 'Order 0 units.';
+  // site: the ledger names what the formula recommends, what is confirmed and what is still missing
+  const sysB = $('#sysB'); if (sysB) sysB.textContent = status === 'lost' ? 'Order 200' : 'Order 0';
+  const miss = $('#missB'); if (miss) miss.textContent = status !== 'unknown' ? (status === 'lost' ? 'Nothing (if lost)' : 'Nothing (if late)') : day <= LAST ? 'Nothing yet' : day <= DUE ? 'A scan since day 3' : 'Late, or lost?';
   draw(true);
 }
 
 // ---------- open order panel ----------
 const panel = $('#panel'), out = $('#out'), tGap = $('#tGap');
 const results = {
-  arrived: ['Order 0', 'All 200 arrive, so stock reaches the target of 220.'],
-  lost: ['Order 200', 'The 200 will never come. Only 20 are real, so top up by 200.'],
+  // site: a late order shows why writing it off would create duplicate stock
+  arrived: ['Order 0: counting it was right', 'If it is only late, the 200 still come. Writing it off and reordering 200 would take stock to 420 against a target of 220: duplicate stock.'],
+  lost: ['Order 200', 'The 200 will never come. Only 20 are real, so, with the same target of 220, top up by 200.'],
   unknown: ['Don’t assume either', 'Counting it risks running out. Reordering risks duplicate stock if it is only late. Check first.']
 };
 function setStatus(s) { status = s; panel.querySelectorAll('.st button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === s)); out.innerHTML = '<b>' + results[s][0] + '</b><p>' + results[s][1] + '</p>'; applyState(); }
@@ -594,6 +601,8 @@ function play(to = 14) {
   timer = setInterval(() => { day++; applyState(); if (day >= to) stopPlay(); }, 650);
 }
 playBtn.addEventListener('click', () => play(14));
+// site: a labelled replay that always starts again from day 1
+const replayBtn = $('#replay'); if (replayBtn) replayBtn.addEventListener('click', () => { stopPlay(); day = 1; applyState(); play(14); });
 $('#day').addEventListener('input', e => { stopPlay(); day = +e.target.value; applyState(); });
 
 // ---------- labels pinned to 3D points ----------

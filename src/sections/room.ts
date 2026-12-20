@@ -6,7 +6,7 @@ import { $, $$, h, fmt } from '../lib/dom';
 
 const E = ev as any;
 const cat = E.catalog_exp1 as any[];
-const CH = { keep: 'Keep counting it as coming', write: 'Write it off once 1 period overdue', ask: 'Ask the supplier (answer always true)', weight: 'Weight it by its chance of arriving' };
+const CH = { keep: 'Keep counting it as coming', write: 'Write it off once more than 1 period overdue', ask: 'Ask the supplier (answer always true)', weight: 'Weight it by its chance of arriving' };
 const row = (cohort: string, ratio: string, choice: string) => cat.find(c => c.cohort === cohort && c.ratio === ratio && c.choice === choice);
 const trust = (b: number, t: number) => (E.exp2.trust as any[]).find(x => x.case === 'B' && x.q === 0.3 && x.ship === 'VSL-N1' && x.believed === b && x.true === t);
 const be = (E.exp2.break_even as any[]).find(x => x.case === 'B' && x.q === 0.3 && x.ship === 'VSL-N1');
@@ -30,8 +30,8 @@ const tbl = (rows: [string, string, string, string, boolean, boolean][]) => `
 const D: Dilemma[] = [
   {
     id: 'late', title: 'Late, or lost?',
-    context: 'An order of 200 units is one period past its promised date. There has been no scan since it left the supplier. The system shows 20 on the shelf and 200 coming, against a target of 220.',
-    options: [{ v: 'keep', label: 'Keep counting it as coming' }, { v: 'write', label: 'Write it off and reorder' }, { v: 'ask', label: 'Ask the supplier first' }],
+    context: 'An order of 200 units is two periods past its promised date, more than the one period the write-off rule allows. There has been no scan since it left the supplier. The system shows 20 on the shelf and 200 coming, against a target of 220.',
+    options: [{ v: 'keep', label: 'Keep counting it as coming' }, { v: 'write', label: 'Write it off and reorder 200' }, { v: 'ask', label: 'Ask the supplier first' }],
     model: 'Order 0 units.', modelWhy: '20 on the shelf + 200 coming = 220, which meets the target. The formula counts the overdue order as certain to arrive. It cannot tell late from lost.',
     cards: [
       { id: 'sup', title: 'The supplier’s delivery record', controls: { key: 'world', label: 'Which record does this supplier have?', opts: [{ v: 'C1', label: 'Arrives within 3 periods, or never' }, { v: 'C2', label: 'Often 3 to 8 periods late, never lost' }] },
@@ -48,9 +48,9 @@ const D: Dilemma[] = [
       const b1 = row(w, r, CH.keep).best_on_score, b2 = row(other, r, CH.keep).best_on_score;
       return `${tbl(rows)}
         <p class="room-best">Best on score here: <b>${b1}</b>. ${b1 !== b2 ? `With the other delivery record it would be <b>${b2}</b>.` : `With the other delivery record it is the same.`}</p>
-        <p class="room-src">${w === 'C1' ? '1,000' : '400'} simulated demand patterns at ${r}; <span class="ev conf">Confirmatory synthetic</span>. ${w === 'C2' && r === '4:1' ? 'At 4 : 1 the difference between keeping and writing off is not distinguishable from zero.' : ''}</p>`;
+        <p class="room-src">${w === 'C1' ? '1,000' : '400'} simulated demand paths at ${r}; <span class="ev conf">Confirmatory synthetic</span>. ${w === 'C2' && r === '4:1' ? 'At 4 : 1 the difference between keeping and writing off is not distinguishable from zero.' : ''}</p>`;
     },
-    lesson: 'What would change the answer: the supplier’s delivery record, and what a missed sale costs. Not a smarter formula.',
+    lesson: 'What would change the answer: the supplier’s delivery record, and what a missed sale costs. Not a smarter formula. In a real business the write-off is also a decision someone has to own.',
     source: 'decision_room_catalog_exp1.csv',
   },
   {
@@ -83,7 +83,7 @@ const D: Dilemma[] = [
     id: 'goal', title: 'Service, or stock?',
     context: 'Your supplier often delivers late but rarely loses an order: 40% of orders arrive 3 to 8 periods overdue. A missed sale costs four times as much as holding a unit for a period.',
     goalAsk: [{ v: 'fill', label: 'Meet the most demand' }, { v: 'stock', label: 'Hold the least stock' }, { v: 'score', label: 'Best overall score' }],
-    options: [{ v: 'keep', label: 'Keep counting late orders' }, { v: 'write', label: 'Write off once 1 period overdue' }, { v: 'weight', label: 'Weight each order by its chance of arriving' }],
+    options: [{ v: 'keep', label: 'Keep counting late orders' }, { v: 'write', label: 'Write off once more than 1 period overdue' }, { v: 'weight', label: 'Weight each order by its chance of arriving' }],
     model: 'Keep counting late orders.', modelWhy: 'The standard formula counts every open order. Here that is mostly right: late orders do arrive.',
     cards: [
       { id: 'res', title: 'What each choice did in the simulation', body: () => 'The table below opens with your final decision. Compare demand met, stock and score.' },
@@ -96,7 +96,7 @@ const D: Dilemma[] = [
       const fit = st.goal ? best[st.goal] : '';
       return `${tbl(rows)}
         <p class="room-best">For your goal (${st.goal === 'fill' ? 'meet the most demand' : st.goal === 'stock' ? 'hold the least stock' : 'best overall score'}), the best fit is <b>${fit}</b>.${st.goal === 'score' ? ' The three scores are close; the differences are within the noise.' : ''}</p>
-        <p class="room-src">400 simulated demand patterns at 4 : 1; <span class="ev conf">Confirmatory synthetic</span>, descriptive.</p>`;
+        <p class="room-src">400 simulated demand paths at 4 : 1; <span class="ev conf">Confirmatory synthetic</span>, descriptive.</p>`;
     },
     lesson: 'What would change the answer: the objective. Writing off meets more demand with about three times the stock; neither is wrong until you say what you are optimising.',
     source: 'decision_room_catalog_exp1.csv (C2, 4:1)',

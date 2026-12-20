@@ -7,7 +7,7 @@ Project 08 — The Decision Gap. Owner: Akash Gajjar. Built Dec 20, 2026 as a pr
 | Part | Where | Notes |
 |---|---|---|
 | Story page | `index.html` | Hero, 30-second findings, 01 The order that never came, 02 One phone call, 03 Six questions (framework and Known / Assumed / Unknown), 04 Seven investigations, 05 Decision Room, 06 Human and machine, 07 Evidence |
-| Evidence Room | `evidence.html` | Daylight page: methods, benchmark table, 38-claim register with filters, 17 corrections, 50 searchable sources, glossary, downloads, credits |
+| Evidence Room | `evidence.html` | Daylight page: methods, benchmark table, 38-claim register with filters, 24 corrections (7 from the final review), 50 searchable sources, glossary, downloads, credits |
 | 3D hero | `src/hero/hero3d.js` | Second-pass prototype from the creative work, taken in unchanged apart from import paths, the WebGL fallback and the plate path. A still poster shows first and whenever WebGL is off, Save-Data is on or `?poster` is in the address |
 | Charts | `src/lib/charts.ts` | Six hand-built SVG chart types with tooltips, keyboard focus and a table view under each |
 | Data | `scripts/build_data.py` → `src/data/evidence.json`, `public/downloads/` | Every number comes from the approved files in `data/source/`; hashes in `data/SOURCE_SHA256.txt` |
@@ -20,11 +20,12 @@ Stack: Vite 6.0.7, TypeScript 5.7.3, three.js 0.170.0, self-hosted Inter and Spa
 
 ```bash
 npm ci
-npm run data       # rebuild evidence.json and the CSV downloads from data/source/
-npm test           # 33 number checks
+npm run data       # rebuild evidence.json and the CSV downloads from data/source/ and data/claim_corrections.csv
+python3 scripts/build_workbook.py && python3 scripts/check_workbook.py --write   # Excel toolkit, checked with LibreOffice
+npm test           # 49 number and meaning checks
 npm run build      # type check, then build to dist/
 npm run preview    # http://localhost:4173
-npm run qa         # 52 browser checks (see qa/README.md)
+npm run qa         # 54 browser checks (see qa/README.md)
 ```
 
 ## 3. Decisions made during the build
@@ -38,7 +39,7 @@ npm run qa         # 52 browser checks (see qa/README.md)
 
 ## 4. QA results (headless Chromium 131, Dec 20)
 
-52 of 52 browser checks pass, and 33 of 33 number checks pass.
+After the final review: 54 of 54 browser checks pass, and 49 of 49 number and meaning checks pass.
 
 | Area | Result |
 |---|---|
@@ -49,7 +50,7 @@ npm run qa         # 52 browser checks (see qa/README.md)
 | Keyboard | 128 distinct tab stops, no trap, a visible focus ring on every stop |
 | Reduced motion | No looping animation; the hero opens still on day 9 |
 | Accessibility | axe-core 4.10.2: no WCAG A or AA violations on either page |
-| Links and downloads | Every internal link, anchor and download resolves; 52 external links listed, not fetched |
+| Links and downloads | Every internal link, anchor and download resolves. All seven project repositories exist and their current HEAD equals the pinned commit (checked with `git ls-remote`). The live GitHub Pages sites and the research DOIs could not be reached from this environment, so they are unverified |
 | Performance | Largest paint 212 ms and layout shift 0.002 on a 10 Mbit/s profile; 212 KB of JavaScript before the 3D chunk, which loads after first paint (160 KB compressed) |
 | Print | The Evidence Room prints to PDF |
 
@@ -64,7 +65,27 @@ Every section was also reviewed by eye at 1440 and 390 px, and the hero at 1440�
 - **The two figures in the hero** are still the weakest part of the art, as the creative handover says. No image generator or suitable licensed character model was available. Generated plates can be dropped into `public/plates/` and shown with `?plates`; any third-party asset must be CC0 or CC-BY and recorded in `docs/ASSET_LICENCES.md`.
 - **On phones the hero crops the figures**; the table and its labels stay readable.
 
-## 6. Before publishing (needs Akash)
+## 6. Final review changes (Akash and Atlas, Dec 20)
+
+Applied as one pass on the same build. Values did not change; wording, one boundary and the structure did.
+
+| Item | What changed |
+|---|---|
+| A1 Cut-off knowledge | Every "no new data" or "only a different reading" line is gone. The site now says the cut-off works because it matches what is known about the supplier |
+| A2 Threshold | "More than one period overdue" everywhere: labels, text, Decision Room (its order is now two periods overdue), the workbook (threshold 1) and the warehouse simulation, which used to write off at one period overdue. Tests now check the boundary: one period overdue is still counted, two is written off |
+| A3 Score | 1 is an idealised reference (all demand sold, no holding cost), not necessarily reachable; losses floored at 0; unfloored scores in tables, tooltips and the severe-delay note (−0.054 without the floor) |
+| A4 Weighted rule | +0.004 is the average over the eight robustness scenarios; severe delay alone is about +0.039 (descriptive, from `exp1_robustness_summary.csv`) |
+| A5 Value of information | Qualified wherever it appears: it holds only with a correct model, good use of the answer, the option to ignore it and no hidden costs |
+| A6 Same weight | Replaced with a statement about the demonstrated ordering rule |
+| A7 Paths and variants | 1,000 demand paths = 40 demand-pattern variants × 25 draws; wording fixed in the site, register and documents |
+| A8 Recommendations | Every recommendation to write off names the supplier's record and who owns the call |
+| B Copy | Each chapter now opens with its business question and ends with a takeaway. Chart notes show the meaning and the limits first; the rest sits behind "More about this chart" |
+| Brief fixes | Hero line, "Enter the Decision Room" and "Explore the research", "Intelligence is not judgement.", a labelled Replay, a closing scene with "Sometimes they require a better question", chapter order Experiments → Decision Room → Framework → Seven projects → Human and machine |
+| C Framing | Both figures now sit inside the frame on desktop and phone; the phone scene is shorter, with less empty floor |
+
+The corrected claim register, approved numbers and correction log are built from the research originals plus `data/claim_corrections.csv`, so every change is listed with its reason and the originals stay untouched.
+
+## 7. Before publishing (needs Akash)
 
 1. Look through the preview and approve it, or send changes.
 2. Create a new repository under his own GitHub account and push from his Mac. Every commit in the local history credits AI assistance.

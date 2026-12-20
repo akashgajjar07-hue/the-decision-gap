@@ -79,12 +79,12 @@ def build():
     ws = wb.create_sheet("Open Orders")
     title(ws, "Open orders: late, or lost?", "Inventory position under two readings of overdue orders. Teaching example pre-filled; replace with your own orders.")
     label(ws["A4"], "Settings", True)
-    label(ws["A5"], "Current period"); inp(ws["B5"], 3, "0")
+    label(ws["A5"], "Current period"); inp(ws["B5"], 4, "0")
     label(ws["A6"], "On hand (units)"); inp(ws["B6"], 20, "#,##0")
     label(ws["A7"], "Already promised to customers (units)"); inp(ws["B7"], 0, "#,##0")
     label(ws["A8"], "Target inventory position (units)"); inp(ws["B8"], 220, "#,##0")
-    label(ws["A9"], "Write off when more than this many periods overdue"); inp(ws["B9"], 0, "0")
-    ws["C9"] = "0 = write off once 1 period overdue (the experiment's rule)"; ws["C9"].font = NOTE
+    label(ws["A9"], "Write off when more than this many periods overdue"); inp(ws["B9"], 1, "0")
+    ws["C9"] = "1 = the experiment's rule: write off once more than 1 period overdue. It only suits a supplier whose late orders almost never still arrive"; ws["C9"].font = NOTE
     hdr = ["Order", "Quantity", "Promised period", "Status", "Periods overdue", "Counted: keep counting", "Counted: overdue rule"]
     for j, t in enumerate(hdr, start=1):
         c = ws.cell(11, j, t); c.font = BOLD; c.fill = HEAD; c.border = BOX; c.alignment = WRAP
@@ -158,7 +158,8 @@ def build():
         i = 19 + k
         inp(ws.cell(i, 1), r, "0%")
         frm(ws.cell(i, 2), f"=$B$14-($B$6*(A{i}*IF($B$10=1,{W}$B$8,{W}$B$9)+(1-A{i})*IF($B$11=1,{W}$B$8,{W}$B$9))+(1-$B$6)*(A{i}*IF($B$11=1,{W}$C$8,{W}$C$9)+(1-A{i})*IF($B$10=1,{W}$C$8,{W}$C$9)))", "#,##0")
-    ws["A31"] = ("A planner who weighs the answer by its true reliability can never lose on average (value of information is never negative). "
+    ws["A31"] = ("In theory, a planner who weighs the answer by its true reliability, and is free to ignore it, should not lose on average before the cost of asking. "
+                 "That only holds if the model is right and there are no hidden costs of asking or waiting. "
                  "The losses here come from believing the source more than it deserves. In the validated experiment the break-even reliability "
                  "ranged from 51% to 96% across 18 settings: there is no universal threshold.")
     ws["A31"].font = NOTE; ws["A31"].alignment = WRAP; ws.merge_cells("A31:D33")
@@ -203,11 +204,11 @@ def build():
 
     # ---------------- Results ----------------
     ws = wb.create_sheet("Results")
-    title(ws, "Validated results", "Copied from approved_numbers.csv. Values are text exactly as approved; see the evidence label and the note beside each.")
+    title(ws, "Validated results", "Copied from approved_numbers.csv with the final-review wording corrections. Values are text exactly as approved; see the evidence label and the note beside each.")
     hdr = ["ID", "What", "Value", "Unit", "95% interval", "Evidence", "Read it with"]
     for j, t in enumerate(hdr, start=1):
         c = ws.cell(4, j, t); c.font = BOLD; c.fill = HEAD; c.border = BOX
-    with open(os.path.join(ROOT, "data", "source", "approved_numbers.csv"), newline="", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "public", "downloads", "approved_numbers.csv"), newline="", encoding="utf-8") as f:
         for i, r in enumerate(csv.DictReader(f), start=5):
             for j, k in enumerate(["id", "plain_label", "value", "unit", "uncertainty_95", "evidence_label", "must_show_with"], start=1):
                 c = ws.cell(i, j, r[k]); c.font = FORM; c.alignment = WRAP; c.border = BOX

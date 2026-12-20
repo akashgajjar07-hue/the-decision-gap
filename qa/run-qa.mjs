@@ -50,6 +50,9 @@ for (const url of ['', 'evidence.html']) {
   check('hero: "Pause motion" stops the scene', await p.evaluate(() => document.querySelector('#pause').getAttribute('aria-pressed') === 'true'));
   await p.click('.pin[data-p="lead"]'); await p.waitForTimeout(200);
   check('hero: a decision point on the table switches the lens', await p.evaluate(() => document.querySelector('.seg [data-l="assumed"]').getAttribute('aria-pressed') === 'true' && /lead time/i.test(document.querySelector('#cap').textContent)));
+  await p.click('#replay'); await p.waitForTimeout(250);
+  check('hero: Replay restarts the timeline from day 1', await p.evaluate(() => +document.querySelector('#dayOut').textContent <= 2));
+  await p.click('#pause'); await p.click('#pause'); await p.waitForTimeout(200);
   await p.click('#tGap'); await p.waitForTimeout(400);
   const open = await p.evaluate(() => !document.querySelector('#panel').hidden && document.activeElement.closest('#panel') !== null);
   check('hero: open-order panel opens with focus inside', open);
@@ -58,6 +61,8 @@ for (const url of ['', 'evidence.html']) {
   check('hero: "It is lost" gives the 200-unit top-up', /200/.test(txt), txt.trim().slice(0, 80));
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   check('hero: Escape closes the panel and returns focus', await p.evaluate(() => document.querySelector('#panel').hidden && document.activeElement?.id === 'tGap'));
+  await p.click('.read-more'); await p.waitForTimeout(100);
+  check('chart notes: "More about this chart" opens the full note', await p.evaluate(() => { const b = document.querySelector('.read-more'); return b.getAttribute('aria-expanded') === 'true' && document.getElementById(b.getAttribute('aria-controls')).classList.contains('open'); }));
   check('hero: no console errors', p.errors.length === 0, p.errors.slice(0, 3).join(' | '));
   await p.screenshot({ path: OUT + 'hero-gl-1440.png' });
   await p.context().close();

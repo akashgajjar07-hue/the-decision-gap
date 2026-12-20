@@ -6,7 +6,7 @@
 >
 > People's first instinct is a smarter model. I wanted to test whether the problem is often somewhere else: in a missing fact, in how a fact is read, or in the goal.
 >
-> The first experiment is called The Order That Never Came. Most ordering systems count every open purchase order as stock on its way. If a shipment is lost, the system keeps waiting for it and stops ordering. I built 3,000 simulated problems in the style of a published inventory benchmark, where some deliveries never arrive. Just changing how an overdue order is read — writing it off once it is one period late — lifted the benchmark score from 0.19 to 0.47 and demand met from 22% to 64%. No new data, no new model.
+> The first experiment is called The Order That Never Came. Most ordering systems count every open purchase order as stock on its way. If a shipment is lost, the system keeps waiting for it and stops ordering. I built 3,000 simulated problems in the style of a published inventory benchmark, where some deliveries never arrive. Changing how an overdue order is read, writing it off once it is more than one period late, lifted the benchmark score from 0.19 to 0.47 and demand met from 22% to 64%. No new model, but not free either: that cut-off works because it matches how this simulated supplier behaves.
 >
 > But I didn't stop there, because in that set of problems an overdue order can only be lost; the rule can't be wrong. So I ran a second set where late orders do arrive, three to eight periods late. Now the same rule created duplicate stock. Where a missed sale cost the same as holding a unit, it clearly hurt; where a sale was worth nineteen times the holding cost, it helped. Overdue is not the same as lost, and the right answer depends on the supplier's record and on what a missed sale costs.
 >
@@ -20,7 +20,7 @@
 
 ## Thirty-second version
 
-> "I tested whether bad planning answers need smarter models or better information. In simulations, simply reading an overdue order as lost fixed most of the damage — until late orders did arrive, when the same rule created duplicate stock. A second experiment priced the value of one phone call to a ship line. The lesson: find what would change the answer before buying a new tool."
+> "I tested whether bad planning answers need smarter models or better information. In simulations, reading an overdue order as lost, with a cut-off that matched the supplier, fixed most of the damage, until late orders did arrive, when the same rule created duplicate stock. A second experiment priced the value of one phone call to a ship line. The lesson: find what would change the answer before buying a new tool."
 
 ## Likely questions and good answers
 
@@ -31,10 +31,10 @@ I set the research question, chose the two experiments, set the quality standard
 I don't have access to a company's purchase orders, and a simulation lets me control the truth: I know which orders were lost and which were late, so I can measure exactly what each rule did. The cost is that the results show mechanisms, not what a specific company would save.
 
 **What is the benchmark score?**
-Profit earned divided by the profit a planner with perfect foresight could make on the same demand, with losses counted as zero. Unitless, between 0 and 1. It's from the InventoryBench benchmark, whose ten published scores I reproduced from the authors' stored results.
+Profit earned divided by an idealised reference: the profit if every unit of demand were sold with no holding cost. That 1 is not necessarily reachable. Losses are floored to zero, and I report the unfloored score where losses occur. Unitless. It's from the InventoryBench benchmark, whose ten published scores I reproduced from the authors' stored results.
 
 **Isn't writing off overdue orders obvious?**
-The failure itself was noticed by the benchmark's authors. What I added is the counter-case: when the same rule meets late-but-not-lost orders, it can do real harm, and the direction depends on the cost of a missed sale. That's the practical question a planner faces.
+The failure itself was noticed by the benchmark's authors. What I added is the counter-case: when the same rule meets late-but-not-lost orders, it can do real harm, and the direction depends on the cost of a missed sale. That's the practical question a planner faces. And I would never recommend writing off overdue orders automatically: it depends on the supplier's record, the cost of a duplicate and who has the authority to decide.
 
 **How confident are you?**
 The intervals are tight because there are thousands of paired problems, but they describe simulation uncertainty, not real-world uncertainty. The main results were stated before the data were generated; the split by cost ratio was exploratory and is labelled that way.

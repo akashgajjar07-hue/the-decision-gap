@@ -22,19 +22,19 @@ The weak spot is "orders on their way". The system only sees an open purchase or
 
 **Set-up.** Thousands of small simulated inventory problems in the style of a published benchmark (InventoryBench). Each has a demand history, a supplier that promises delivery in 2 periods, and a profit and holding cost. The same formula orders in each one. We change one thing at a time and score every version on the same problems.
 
-**The score.** Profit earned ÷ the profit a planner with perfect foresight could earn, with losses counted as zero. So 0 = no profit, 1 = perfect. It is unitless. Never call 0.466 "46.6% profit".
+**The score.** Profit earned ÷ an idealised reference: the profit if every unit of demand were sold with no holding cost. So 0 = no profit (a loss is also shown as 0; the unfloored score is reported where losses occur), and 1 = the idealised reference, which no policy may reach. It is unitless. Never call 0.466 "46.6% profit".
 
 **Result 1 (lost orders possible).** In 3,000 problems where some orders never arrive:
 
 | Reading of the open order | Score | Demand met |
 |---|---|---|
 | Keep counting it as coming | 0.192 | 22% |
-| Write it off once 1 period overdue | 0.466 | 64% |
+| Write it off once more than 1 period overdue | 0.466 | 64% |
 | Ask the supplier, answer always true | 0.475 | 67% |
 | Believe a supplier right 90% of the time | 0.447 | 60% |
 | Believe a supplier right 70% of the time | 0.377 | 48% |
 
-What to say: *"A one-line change in how the system reads an overdue order recovered most of the damage. A truthful supplier answer added a little more, +0.009. Trusting a fallible supplier as if it were always right did worse than the simple rule."*
+What to say: *"Changing how the system reads an overdue order recovered most of the damage, because the cut-off matched how this supplier behaves. A truthful supplier answer added a little more, +0.009. Trusting a fallible supplier as if it were always right did worse than the simple rule."*
 
 **The honest catch.** In these problems an order takes at most 3 periods or never arrives, against a promise of 2. So an order more than one period overdue can only be lost. The rule is a perfect lost-order detector *by construction*. That is why we ran a second set.
 
@@ -60,7 +60,7 @@ Demand met rose from 57% to 71%, but average stock nearly tripled (0.28 → 0.80
 
 **Wrong answers.** If N1's desk is really right 60% of the time but you act as if it were 90% right, asking costs you AED 2,940 more than not asking. The break-even point (below which trusting the answer loses money) ranged from 51% to 96% across 18 tested settings. An earlier draft said "75% is enough"; that was one cell and was withdrawn.
 
-**Important nuance.** A planner who weighs a source by its *true* reliability can never lose on average (information never has negative value for an ideal decision-maker). The loss comes from **misjudging the source**, not from the information.
+**Important nuance.** In theory, a planner who weighs a source by its *true* reliability, and is free to ignore it, should not lose on average before the cost of asking. That holds only if the model is right, the answer is used well and there are no hidden costs of asking or waiting. In this experiment the loss comes from **misjudging the source**.
 
 ## 5. The six questions
 

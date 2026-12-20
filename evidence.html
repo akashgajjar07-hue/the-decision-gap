@@ -59,10 +59,11 @@
             <li>9,000 main problems: 1,000 demand paths × 3 delivery patterns (on time, 4-period delivery, unreliable) × 3 profit-to-holding ratios (1:1, 4:1, 19:1). Seed 20261220. The unreliable subset has 3,000 problems.</li>
             <li>Unreliable delivery: lead time 1, 2 or 3 periods, or never, against a promise of 2. An order more than one period overdue can therefore only be lost: the overdue rule is a perfect lost-order detector by construction. Measured: zero orders written off that later arrived.</li>
             <li>Robustness set: 400 paths × 8 delivery scenarios × 3 ratios (seed 20261221), including severe delay: 40% of orders take 5 to 10 periods against a promised 2 (3 to 8 overdue), none lost.</li>
-            <li>Score = reward ÷ (unit profit × total demand), floored at 0. It is unitless; 1 would need perfect foresight. We report the unfloored score beside it wherever losses occur.</li>
+            <li>Score = reward ÷ (unit profit × total demand), floored at 0. It is unitless. 1 is an idealised reference (every unit of demand sold with no holding cost), not necessarily achievable by any policy, even one with perfect foresight. Negative scores (losses) are floored at 0; we report the unfloored score beside it wherever losses occur.</li>
             <li>Uncertainty: paired differences on the same problems; 95% bootstrap intervals with 4,000 draws, resampling the demand path (the cluster that is shared across settings); Holm adjustment across the seven pre-stated hypotheses.</li>
             <li>Protocol frozen 2026-12-20 11:25:55 UTC (SHA-256 c68878e5…). It precedes the new synthetic generation, but was not registered with an outside body.</li>
             <li>Checks: rerun byte-for-byte identical (16 of 16 rebuildable outputs); a separate C program matched 90,000 confirmatory and 57,600 robustness results with zero differences; a separately written re-analysis with a different seed agreed with all seven hypotheses to the third decimal.</li>
+            <li>What those checks do and do not cover: the 20 restored source files and the 14 result files matched their original SHA-256 checksums before anything ran. Four registered files (the cost-ratio table and three verification files) were assembled by hand in Round 4 and have no script to regenerate them. Project 03's per-history file was used as stored, not rebuilt. This is an internal rerun, not a replication by an outside group.</li>
           </ul>
         </details>
       </div>
@@ -140,9 +141,9 @@
       <div><dt>Inventory position</dt><dd>Stock on the shelf, plus orders on their way, minus stock already promised to customers. Ordering formulas compare it with a target.</dd></div>
       <div><dt>Order-up-to formula</dt><dd>A rule that orders whatever brings the inventory position back up to a target level. Common, simple, and only as good as the position it is given.</dd></div>
       <div><dt>Open purchase order</dt><dd>An order placed with a supplier that has not yet been received or closed. Systems usually count it as stock on its way.</dd></div>
-      <div><dt>Overdue rule</dt><dd>Our name for “stop counting an order once it is one period past its promised date”. A change of interpretation, not of method.</dd></div>
+      <div><dt>Overdue rule</dt><dd>Our name for “stop counting an order once it is more than one period past its promised date”. It reads the same records differently, but the cut-off encodes knowledge of how the supplier behaves, so it is not free of assumptions.</dd></div>
       <div><dt>Lead time</dt><dd>How long an order takes to arrive. Here a supplier promises 2 periods; the simulation decides what actually happens.</dd></div>
-      <div><dt>Score (benchmark score)</dt><dd>Profit earned divided by the profit a planner with perfect foresight could earn on the same demand, with losses counted as zero. Unitless, between 0 and 1. Not a percentage of profit.</dd></div>
+      <div><dt>Score (benchmark score)</dt><dd>Profit earned divided by an idealised reference: the profit if every unit of demand were sold with no holding cost. That reference is not necessarily achievable. A loss is floored to 0, and the unfloored score is reported where losses occur. Unitless; not a percentage of profit.</dd></div>
       <div><dt>Profit to holding cost ratio</dt><dd>How much a sale earns compared with what it costs to hold one unit for a period. At 19 : 1 a missed sale is expensive; at 1 : 1 extra stock hurts as much as a missed sale.</dd></div>
       <div><dt>Demand met (fill)</dt><dd>The share of customer demand served from stock. Here, the average of each problem's share.</dd></div>
       <div><dt>Paired comparison</dt><dd>Two policies scored on exactly the same problems, so the difference is not blurred by different luck.</dd></div>

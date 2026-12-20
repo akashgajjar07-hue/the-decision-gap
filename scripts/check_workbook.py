@@ -24,8 +24,8 @@ def recalc(path):
 def expected():
     e = {}
     # Open Orders: teaching example, current period 3, one 200-unit order promised for period 2, unconfirmed
-    onhand, promised, target, cur = 20, 0, 220, 3
-    keep = 200; rule = 0  # 1 period overdue > threshold 0 → written off
+    onhand, promised, target, cur = 20, 0, 220, 4
+    keep = 200; rule = 0  # 2 periods overdue > threshold 1 → written off (the experiment's rule)
     e[("Open Orders", "F20")] = onhand + keep - promised
     e[("Open Orders", "G20")] = onhand + rule - promised
     e[("Open Orders", "F21")] = max(0, target - (onhand + keep - promised))

@@ -234,3 +234,23 @@ svg.chart .mark:focus-visible > :first-child, svg.chart .mark:hover > :first-chi
 }
 /* keep scene labels readable where they cross drawn lines */
 #wh svg text, #sea svg text { paint-order: stroke; stroke: #0A1330; stroke-width: 3.5px; stroke-linejoin: round; }
+
+/* framework: cross-cutting note */
+.fw-cross { margin-top: clamp(20px, 3vw, 32px); max-width: 70ch; color: var(--muted); }
+.fw-cross strong { color: var(--titanium); font-weight: 500; }
+.lanes-lead { max-width: 64ch; color: var(--muted); margin-bottom: 18px; }
+
+/* closing: back at the shared table */
+.closing { position: relative; margin-top: clamp(64px, 8vw, 120px); min-height: clamp(420px, 56vw, 720px); display: flex; align-items: flex-end; overflow: hidden; border-top: 1px solid var(--line); }
+.closing img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 45%; }
+.closing::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,7,15,.2) 0%, rgba(4,7,15,.15) 40%, rgba(4,7,15,.92) 85%, #04070F 100%), linear-gradient(90deg, rgba(4,7,15,.75), rgba(4,7,15,0) 60%); }
+.closing-text { position: relative; z-index: 1; width: min(1240px, 100%); margin: 0 auto; padding: 0 max(4vw, 16px) clamp(40px, 6vw, 80px); }
+.closing-k { font-family: var(--display); color: var(--amber); font-size: clamp(18px, 1.8vw, 24px); margin: 0 0 14px; }
+.closing h2 { font-size: clamp(30px, 4.2vw, 58px); line-height: 1.06; letter-spacing: -.02em; font-weight: 400; max-width: 20ch; margin: 0; }
+.closing-q { margin: 18px 0 0; color: var(--muted); font-size: 17px; }
+@media (max-width: 640px) { .closing { min-height: 520px; } .closing img { object-position: 70% 40%; height: 62%; } }
+@media (min-width: 900px) {
+  .closing img { left: auto; right: 0; width: 74%; }
+  .closing::after { background: linear-gradient(90deg, #04070F 0%, #04070F 26%, rgba(4,7,15,.55) 46%, rgba(4,7,15,0) 70%), linear-gradient(180deg, rgba(4,7,15,0) 60%, #04070F 100%); }
+  .closing h2 { font-size: clamp(30px, 3.4vw, 50px); max-width: 17ch; }
+}

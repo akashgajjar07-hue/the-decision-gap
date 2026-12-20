@@ -10,7 +10,7 @@ before buying a smarter model, which part of a supply chain decision is actually
 
 ## The two experiments in one paragraph each
 
-**The Order That Never Came.** A standard order-up-to formula counts every open purchase order as stock on its way. When an order is lost, the formula keeps waiting and the shelf runs empty. In 3,000 simulated problems with unreliable delivery, writing an order off once it was one period overdue raised the benchmark score from 0.192 to 0.466 (+0.274, 95% interval 0.267 to 0.281) and demand met from 22% to 64%. In a separate set of 1,200 problems where late orders do arrive (3 to 8 periods overdue), the same rule lowered the score by 0.185 where profit equalled holding cost and raised it by 0.097 where profit was 19 times holding cost. Overdue is not the same as lost.
+**The Order That Never Came.** A standard order-up-to formula counts every open purchase order as stock on its way. When an order is lost, the formula keeps waiting and the shelf runs empty. In 3,000 simulated problems with unreliable delivery, writing an order off once it was more than one period overdue raised the benchmark score from 0.192 to 0.466 (+0.274, 95% interval 0.267 to 0.281) and demand met from 22% to 64%. In a separate set of 1,200 problems where late orders do arrive (3 to 8 periods overdue), the same rule lowered the score by 0.185 where profit equalled holding cost and raised it by 0.097 where profit was 19 times holding cost. Overdue is not the same as lost: the cut-off only works when it matches how the supplier behaves.
 
 **One Phone Call.** Using the planning engine from Project 04 (a fictional importer during a Hormuz disruption), one true answer from ship line N1 lowered modelled expected cost by AED 5,080 (5,015 to 5,144) in Case B at a 30% refusal rate, before the cost of asking. Believing a 60%-reliable answer as if it were 90% reliable cost AED 2,940 instead. The reliability at which a believed answer stops paying ranged from 51% to 96% across 18 tested settings: there is no universal threshold.
 
@@ -36,8 +36,8 @@ Requirements: Node 22, Python 3.11+ with `openpyxl`; LibreOffice only for the wo
 
 ```bash
 npm ci                     # pinned dependencies (package-lock.json)
-npm run data               # rebuild src/data/evidence.json from data/source/
-npm test                   # number checks (vitest)
+npm run data               # rebuild src/data/evidence.json and the corrected registers from data/source/ + data/claim_corrections.csv
+npm test                   # number and meaning checks (vitest)
 npm run build              # type-check and build to dist/
 npm run preview            # serve dist/ on http://localhost:4173
 python3 -I scripts/build_workbook.py && python3 -I scripts/check_workbook.py --write

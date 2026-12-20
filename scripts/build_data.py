@@ -24,6 +24,14 @@ def rows(name):
         return list(csv.DictReader(f))
 
 
+def rows_at(path):
+    with open(path, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+RELABEL = {"Write it off once 1 period overdue": "Write it off once more than 1 period overdue"}
+
+
 def num(x):
     if x is None or x == "" or x.lower() == "nan":
         return None
@@ -43,20 +51,41 @@ def main():
     data = {"generated_from": {}, "numbers": {}, "claims": [], "corrections": []}
 
     # 1. Approved numbers and the claim register --------------------------------
-    for row in rows("approved_numbers.csv"):
+    # Wording corrections after Akash and Atlas's review (data/claim_corrections.csv). Values never change;
+    # each correction must match the old text exactly, so a stale correction fails loudly.
+    fixes = rows_at(os.path.join(ROOT, "data", "claim_corrections.csv"))
+    def apply(row, register):
+        for fx in fixes:
+            if fx["id"] != row.get("id") or fx["register"] not in (register, "both"):
+                continue
+            field = fx["field"]
+            if field == "qualification" and register == "numbers":
+                continue
+            if field not in row:
+                continue
+            assert fx["old"] in row[field], (fx["id"], field, row[field])
+            row[field] = row[field].replace(fx["old"], fx["new"])
+        return row
+    numbers_rows = [apply(dict(row), "numbers") for row in rows("approved_numbers.csv")]
+    claim_rows = [apply(dict(row), "claim") for row in rows("claim_register.csv")]
+    data["claim_corrections"] = fixes
+    for row in numbers_rows:
         data["numbers"][row["id"]] = row
     keep = ["id", "claim_plain", "value", "unit", "denominator", "comparator", "uncertainty_95",
             "evidence_label", "source_file", "commit_or_version", "data_rights", "checked_by",
             "status", "qualification", "correction"]
-    for row in rows("claim_register.csv"):
+    for row in claim_rows:
         data["claims"].append({k: row.get(k, "") for k in keep})
-    data["corrections"] = rows("correction_log.csv")
+    data["corrections"] = rows("correction_log.csv") + [
+        {"id": f"R{i}", "raised_by": "Akash/Atlas (final review)", "item": f'{fx["id"]} {fx["field"]}', "was": fx["old"],
+         "now": fx["new"], "evidence": fx["reason"], "files_updated": "claim_register, approved_numbers"}
+        for i, fx in enumerate([f for f in fixes if f["register"] in ("both", "claim")], start=1)]
 
     # 2. Experiment 1, cohort C1 (unreliable delivery, "bench") ----------------
     summary = rows("exp1_policy_summary.csv")
     label = {
         "A retain, all history": ("A", "Keep counting every open order as coming"),
-        "B overdue rule, all history": ("B", "Write it off once 1 period overdue"),
+        "B overdue rule, all history": ("B", "Write it off once more than 1 period overdue"),
         "C supplier confirms, all history": ("C", "Ask the supplier (answer always true)"),
         "J statement 90% right, all history": ("J", "Believe a supplier who is right 90% of the time"),
         "K statement 70% right, all history": ("K", "Believe a supplier who is right 70% of the time"),
@@ -122,10 +151,10 @@ def main():
     # 4. Decision Room catalog, Experiment 1 ----------------------------------
     data["catalog_exp1"] = [
         {"cohort": "C1" if row["cohort"].startswith("C1") else "C2", "cohort_label": row["cohort"],
-         "ratio": row["profit_to_holding"], "choice": row["choice"], "score": num(row["score"]),
+         "ratio": row["profit_to_holding"], "choice": RELABEL.get(row["choice"], row["choice"]), "score": num(row["score"]),
          "raw": num(row["raw_score"]), "fill": num(row["demand_met"]), "avg_inv": num(row["avg_stock_periods"]),
          "n": int(row["n_problems"]), "evidence": row["evidence"],
-         "best_on_score": row["best_on_score"], "best_on_fill": row["best_on_demand_met"]}
+         "best_on_score": RELABEL.get(row["best_on_score"], row["best_on_score"]), "best_on_fill": RELABEL.get(row["best_on_demand_met"], row["best_on_demand_met"])}
         for row in rows("decision_room_catalog_exp1.csv")]
 
     # 5. Experiment 2, One Phone Call -----------------------------------------
@@ -162,10 +191,19 @@ def main():
     #    two decimals (the research copy rounded a true reliability of 0.75 to 0.8, duplicating 108 keys).
     dl = os.path.join(ROOT, "public", "downloads")
     os.makedirs(dl, exist_ok=True)
-    for name in ("approved_numbers.csv", "claim_register.csv", "correction_log.csv",
-                 "decision_room_catalog_exp1.csv", "C_source_ledger.csv"):
-        with open(os.path.join(SRC, name), "rb") as a, open(os.path.join(dl, name.replace("C_source_ledger", "source_ledger")), "wb") as b:
-            b.write(a.read())
+    with open(os.path.join(SRC, "C_source_ledger.csv"), "rb") as a, open(os.path.join(dl, "source_ledger.csv"), "wb") as b:
+        b.write(a.read())
+    def write_rows(name, rws):
+        with open(os.path.join(dl, name), "w", newline="", encoding="utf-8") as f:
+            w = csv.DictWriter(f, fieldnames=list(rws[0].keys())); w.writeheader(); w.writerows(rws)
+    write_rows("approved_numbers.csv", numbers_rows)
+    write_rows("claim_register.csv", claim_rows)
+    write_rows("correction_log.csv", data["corrections"])
+    cat = rows("decision_room_catalog_exp1.csv")
+    for row in cat:
+        for k in ("choice", "best_on_score", "best_on_demand_met"):
+            row[k] = RELABEL.get(row[k], row[k])
+    write_rows("decision_room_catalog_exp1.csv", cat)
     with open(os.path.join(dl, "decision_room_catalog_exp2.csv"), "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["case", "refusal_rate", "ship_asked", "believed_reliability", "true_reliability",

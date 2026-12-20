@@ -23,13 +23,13 @@ export function simulate(truth: Truth, rule: Rule): Step[] {
     for (const o of pipe.filter(o => o.arr === t)) { onhand += o.q; pipe.splice(pipe.indexOf(o), 1); if (o.id === 'O1') o1Arrived = true; }
     const start = onhand;
     const served = Math.min(onhand, D); onhand -= served; missed += D - served;
-    const isCounted = (o: Ord) => !(rule === 'writeoff' && t >= o.due + 1);
+    const isCounted = (o: Ord) => !(rule === 'writeoff' && t - o.due > 1); // the experiment's rule: more than one period overdue
     const counted = pipe.filter(isCounted).reduce((s, o) => s + o.q, 0);
     const pos = onhand + counted, order = Math.max(0, TARGET - pos);
     const snapshot = pipe.map(o => ({ ...o, counted: isCounted(o) }));
     if (order > 0) pipe.push({ q: order, due: t + LEAD, arr: t + LEAD, id: 'P' + t });
     const o1 = pipe.find(o => o.id === 'O1');
-    const state = o1Arrived ? 'arrived' : !o1 ? 'gone' : t <= 2 ? 'transit' : (rule === 'writeoff' ? 'written' : 'overdue');
+    const state = o1Arrived ? 'arrived' : !o1 ? 'gone' : t <= 2 ? 'transit' : (rule === 'writeoff' && t - 2 > 1 ? 'written' : 'overdue');
     out.push({ t, start, served, end: onhand, counted, pos, order, missed, pipe: snapshot, o1: state as Step['o1'] });
   }
   return out;
@@ -37,9 +37,9 @@ export function simulate(truth: Truth, rule: Rule): Step[] {
 
 const STORY: Record<string, string> = {
   'lost|keep': 'The formula keeps waiting for 200 units that will never come. It only tops up small amounts, so the shelf keeps running empty.',
-  'lost|writeoff': 'In period 3 the order is one period overdue. The rule stops counting it and orders the gap. From period 5 the shelf recovers.',
+  'lost|writeoff': 'In period 3 the order is one period overdue, so the rule still waits. In period 4 it is two periods overdue, more than the rule allows: it stops counting the order and orders the gap. From period 6 the shelf recovers.',
   'late|keep': 'The shelf runs short until the late order lands in period 7. Waiting turned out right, but customers were missed meanwhile.',
-  'late|writeoff': 'The rule reorders in period 3. Then the “lost” order turns up in period 7: duplicate stock on the shelf.',
+  'late|writeoff': 'The rule reorders in period 4. Then the “lost” order turns up in period 7: duplicate stock on the shelf.',
 };
 
 function drawWarehouse(host: HTMLElement, st: Step, truth: Truth, _rule: Rule) {
@@ -218,13 +218,13 @@ const COLOR: Record<string, string> = { A: C.base, B: C.known, C: C.s1, J: C.amb
 export function initExp1Charts() {
   const pol = E.exp1.c1.policies as any[];
   const short: Record<string, string> = {
-    A: 'Keep counting it as coming', B: 'Write it off when 1 period overdue', C: 'Ask the supplier, answer always true',
+    A: 'Keep counting it as coming', B: 'Overdue rule (more than 1 period)', C: 'Ask the supplier, answer always true',
     J: 'Believe a supplier right 90% of the time', K: 'Believe a supplier right 70% of the time',
   };
   mount($('#chart1'), dotPlot(pol.map(p => ({
     label: short[p.id], value: p.score, color: COLOR[p.id], strong: p.id === 'B',
     tip: `<b>${short[p.id]}</b><br>Score ${p.score.toFixed(3)} (without the zero floor ${p.raw.toFixed(3)})<br>Demand met ${fmt.pct(p.fill)} · stock ${p.avg_inv.toFixed(2)} periods of demand<br><small>3,000 problems</small>`,
-  })), { min: 0, max: 0.6, ticks: [0, .1, .2, .3, .4, .5, .6], fmt: v => v.toFixed(v === 0 ? 0 : (v * 10) % 1 === 0 ? 1 : 3), axisLabel: 'Average score (0 = no profit, 1 = clairvoyant planner)' }));
+  })), { min: 0, max: 0.6, ticks: [0, .1, .2, .3, .4, .5, .6], fmt: v => v.toFixed(v === 0 ? 0 : (v * 10) % 1 === 0 ? 1 : 3), axisLabel: 'Average score (0 = no profit or a loss, 1 = idealised reference)' }));
   $('#table1').appendChild(table(pol, [
     { h: 'How the open order is read', v: p => short[p.id] },
     { h: 'Score', v: p => p.score.toFixed(3), n: true },
@@ -250,7 +250,7 @@ export function initExp1Charts() {
 
   // fig 3: cohort toggle
   const cat = E.catalog_exp1 as any[];
-  const keepName = 'Keep counting it as coming', ruleName = 'Write it off once 1 period overdue';
+  const keepName = 'Keep counting it as coming', ruleName = 'Write it off once more than 1 period overdue';
   const draw3 = (cohort: 'C1' | 'C2') => {
     const ratios = ['1:1', '4:1', '19:1'];
     const rows = ratios.map(r => {
@@ -273,7 +273,7 @@ export function initExp1Charts() {
       { h: 'Demand met', v: r => `${fmt.pct(r.aF.fill)} → ${fmt.pct(r.bF.fill)}`, n: true },
       { h: 'Stock (periods)', v: r => `${r.aF.avg_inv.toFixed(2)} → ${r.bF.avg_inv.toFixed(2)}`, n: true },
     ], 'By cost setting'));
-    const n = cohort === 'C1' ? '1,000 demand patterns per cost setting; lead time 1, 2 or 3 periods or never, promised 2' : '400 demand patterns per cost setting; 40% of orders take 5 to 10 periods against a promised 2 (3 to 8 overdue); none lost';
+    const n = cohort === 'C1' ? '1,000 demand paths per cost setting; lead time 1, 2 or 3 periods or never, promised 2' : '400 demand paths per cost setting; 40% of orders take 5 to 10 periods against a promised 2 (3 to 8 overdue); none lost';
     $('#fig3Sub').textContent = `${cohort === 'C1' ? 'Lost orders' : 'Severely late orders'}: ${n}. Score is unitless, 0 to 1.`;
     $('#fig3Src').innerHTML = cohort === 'C1'
       ? 'Source: decision_room_catalog_exp1.csv (C1) and independent re-analysis of the Round 4 rows. Evidence: <span class="ev conf">Confirmatory synthetic</span>; split by cost setting <span class="ev expl">Exploratory</span>'
@@ -283,13 +283,13 @@ export function initExp1Charts() {
       <div><dt>What it shows</dt><dd>Where orders can be lost, the rule helps at every cost setting.</dd></div>
       <div><dt>Why it matters</dt><dd>The gain grows as missed sales get dearer relative to holding stock.</dd></div>
       <div><dt>What it means</dt><dd>When “overdue” really means “lost”, stop waiting.</dd></div>
-      <div><dt>Which decision changes</dt><dd>Write off the order and reorder, once it is a period past its promise.</dd></div>
+      <div><dt>Which decision changes</dt><dd>Treat an order as lost once it is more than one period overdue, but only where the supplier's record shows that late orders almost never still arrive.</dd></div>
       <div class="limit"><dt>Limits</dt><dd>Here the rule can never be wrong: no order is ever more than one period late. Real suppliers are not this tidy.</dd></div>`
       : `
       <div><dt>What it shows</dt><dd>When late orders do arrive, the same rule harms at 1:1, is unclear at 4:1, and helps at 19:1.</dd></div>
-      <div><dt>Why it matters</dt><dd>Averaged over all three settings the rule lowered the score by ${fmt.minus(sev.H5.diff.toFixed(3))} (${fmt.signed(sev.H5.lo)} to ${fmt.signed(sev.H5.hi)}). The average hides a reversal.</dd></div>
+      <div><dt>Why it matters</dt><dd>Averaged over all three settings the rule lowered the score by ${fmt.minus(sev.H5.diff.toFixed(3))} (${fmt.signed(sev.H5.lo)} to ${fmt.signed(sev.H5.hi)}). Without the zero floor on the score, where losses count in full, the change is ${fmt.signed(sev.H5_raw.diff)} (${fmt.signed(sev.H5_raw.lo)} to ${fmt.signed(sev.H5_raw.hi)}). The average hides a reversal.</dd></div>
       <div><dt>What it means</dt><dd>Demand met rose from ${fmt.pct(sev.overall['Retain every order'].fill)} to ${fmt.pct(sev.overall['Overdue 1'].fill)}, but stock nearly tripled (${sev.overall['Retain every order'].avg_inv.toFixed(2)} → ${sev.overall['Overdue 1'].avg_inv.toFixed(2)} periods). That is a choice of objective, not a free win.</dd></div>
-      <div><dt>Which decision changes</dt><dd>Before writing off, ask how costly a missed sale is against a duplicate order.</dd></div>
+      <div><dt>Which decision changes</dt><dd>Before writing off, check the supplier's record and ask how costly a missed sale is against a duplicate order. The write-off is a decision someone should own.</dd></div>
       <div class="limit"><dt>Limits</dt><dd>Orders written off but still due came to ${fmt.pct(sev.overall['Overdue 1'].late_after_writeoff, 1)} of demand: ${E.numbers['E1-14'].value.match(/of which ([\d.]+%)/)?.[1] ?? ''} arrived within the 50 periods; the rest were scheduled after the horizon. The split by cost setting was not in the frozen protocol.</dd></div>`;
   };
   segmented($('#fig3Seg'), v => draw3(v as 'C1' | 'C2'));

@@ -19,7 +19,7 @@
    "id": "E1-01",
    "plain_label": "Standard order-up-to formula, unreliable delivery, counts every undelivered order as still coming",
    "value": "0.192",
-   "unit": "score (0-1, unitless; losses floored at 0)",
+   "unit": "score, unitless: profit divided by an idealised reference (all demand sold, no holding cost) = 1, which is not necessarily achievable; losses floored at 0",
    "uncertainty_95": "-",
    "evidence_label": "Confirmatory synthetic",
    "must_show_with": "Raw score (no floor) 0.191",
@@ -82,7 +82,7 @@
    "unit": "score points",
    "uncertainty_95": "-0.023 to -0.015",
    "evidence_label": "Confirmatory synthetic",
-   "must_show_with": "\"Believed\" means acted on as certain; a reader who weighs reliability properly cannot lose on average",
+   "must_show_with": "\"Believed\" means acted on as certain. In theory a reader who weighs reliability correctly, and can ignore the answer, should not lose on average before any cost of asking; that assumes a correct model and no unaccounted costs",
    "status": "approved"
   },
   "E1-08": {
@@ -162,7 +162,7 @@
    "unit": "score points",
    "uncertainty_95": "0.002 to 0.006",
    "evidence_label": "Confirmatory synthetic (H6)",
-   "must_show_with": "Not universally safe or superior. Across 8 scenarios x 3 cost ratios: better than retain in 20 of 24 cells, worse in 3 (by at most 0.001); worse than the hard rule in 12 cells and better in 10; best policy in only 8 of 24 cells and behind the best by up to 0.136. Slightly worse on the main new problems (-0.004)",
+   "must_show_with": "Not universally safe or superior. Across 8 scenarios x 3 cost ratios: better than retain in 20 of 24 cells, worse in 3 (by at most 0.001); worse than the hard rule in 12 cells and better in 10; best policy in only 8 of 24 cells and behind the best by up to 0.136. Slightly worse on the main new problems (-0.004). The +0.004 is the average over all 8 robustness scenarios; in the severe-delay scenario alone the mean difference is about +0.039 (descriptive, exploratory; exp1_robustness_summary.csv)",
    "status": "approved"
   },
   "B-01": {
@@ -242,7 +242,7 @@
    "unit": "AED (extra expected cost)",
    "uncertainty_95": "-2,994 to -2,885",
    "evidence_label": "Confirmatory in a limited sense",
-   "must_show_with": "Loss comes from misjudging reliability, not from information itself",
+   "must_show_with": "Loss comes from misjudging reliability. Information has non-negative expected value only with a correct model, optimal use of the answer, the option to ignore it and no unaccounted costs of asking or waiting",
    "status": "approved"
   },
   "E2-04": {
@@ -371,7 +371,7 @@
    "id": "E1-01",
    "claim_plain": "Standard order-up-to formula, unreliable delivery, counts every undelivered order as still coming",
    "value": "0.192",
-   "unit": "score (0-1, unitless; losses floored at 0)",
+   "unit": "score, unitless: profit divided by an idealised reference (all demand sold, no holding cost) = 1, which is not necessarily achievable; losses floored at 0",
    "denominator": "3,000 problems = 1,000 demand paths x 3 profit:holding ratios",
    "comparator": "-",
    "uncertainty_95": "-",
@@ -386,7 +386,7 @@
   },
   {
    "id": "E1-02",
-   "claim_plain": "Gain from the overdue rule (stop counting an order 1+ period past its promise), same cohort",
+   "claim_plain": "Gain from the overdue rule (stop counting an order more than one period past its promise), same cohort",
    "value": "+0.274",
    "unit": "score points",
    "denominator": "1,000 paths (cluster unit)",
@@ -437,10 +437,10 @@
   },
   {
    "id": "E1-05",
-   "claim_plain": "Gain from the overdue rule was positive in every one of the 40 demand patterns",
+   "claim_plain": "Gain from the overdue rule was positive in every one of the 40 demand-pattern variants (each drawn 25 times, giving the 1,000 demand paths)",
    "value": "+0.025 to +0.378",
    "unit": "score points",
-   "denominator": "40 patterns",
+   "denominator": "40 demand-pattern variants",
    "comparator": "policy A",
    "uncertainty_95": "-",
    "evidence_label": "Confirmatory synthetic",
@@ -483,7 +483,7 @@
    "data_rights": "InventoryBench-style synthetic problems made by Round 4 (seed 20261220); ours to publish",
    "checked_by": "rerun + own bootstrap",
    "status": "verified",
-   "qualification": "\"Believed\" means acted on as certain; a reader who weighs reliability properly cannot lose on average",
+   "qualification": "\"Believed\" means acted on as certain. In theory a reader who weighs reliability correctly, and can ignore the answer, should not lose on average before any cost of asking; that assumes a correct model and no unaccounted costs",
    "correction": "-"
   },
   {
@@ -619,7 +619,7 @@
    "data_rights": "Round 4 robustness problems (seed 20261221); ours",
    "checked_by": "rerun + own bootstrap",
    "status": "verified",
-   "qualification": "Not universally safe or superior. Across 8 scenarios x 3 cost ratios: better than retain in 20 of 24 cells, worse in 3 (by at most 0.001); worse than the hard rule in 12 cells and better in 10; best policy in only 8 of 24 cells and behind the best by up to 0.136. Slightly worse on the main new problems (-0.004)",
+   "qualification": "Not universally safe or superior. Across 8 scenarios x 3 cost ratios: better than retain in 20 of 24 cells, worse in 3 (by at most 0.001); worse than the hard rule in 12 cells and better in 10; best policy in only 8 of 24 cells and behind the best by up to 0.136. Slightly worse on the main new problems (-0.004). The +0.004 is the average over all 8 robustness scenarios; in the severe-delay scenario alone the mean difference is about +0.039 (descriptive, exploratory; exp1_robustness_summary.csv)",
    "correction": "-"
   },
   {
@@ -789,7 +789,7 @@
    "data_rights": "Project 04 engine (no LICENSE file; README says MIT; owner is Akash)",
    "checked_by": "rerun byte-identical",
    "status": "verified",
-   "qualification": "Loss comes from misjudging reliability, not from information itself",
+   "qualification": "Loss comes from misjudging reliability. Information has non-negative expected value only with a correct model, optimal use of the answer, the option to ignore it and no unaccounted costs of asking or waiting",
    "correction": "-"
   },
   {
@@ -1170,6 +1170,151 @@
    "now": "2025 (Management Science early access); 'To Ask or Not to Ask: Learning to Require Human Feedback'",
    "evidence": "D_citations.csv",
    "files_updated": "reading list"
+  },
+  {
+   "id": "R1",
+   "raised_by": "Akash/Atlas (final review)",
+   "item": "E1-01 unit",
+   "was": "score (0-1, unitless; losses floored at 0)",
+   "now": "score, unitless: profit divided by an idealised reference (all demand sold, no holding cost) = 1, which is not necessarily achievable; losses floored at 0",
+   "evidence": "Atlas review A3: 1 is an idealised reference, not a clairvoyant policy",
+   "files_updated": "claim_register, approved_numbers"
+  },
+  {
+   "id": "R2",
+   "raised_by": "Akash/Atlas (final review)",
+   "item": "E1-02 claim_plain",
+   "was": "Gain from the overdue rule (stop counting an order 1+ period past its promise), same cohort",
+   "now": "Gain from the overdue rule (stop counting an order more than one period past its promise), same cohort",
+   "evidence": "Atlas review A2: threshold is more than one period overdue (age > promise + 1 in ordersim.py)",
+   "files_updated": "claim_register, approved_numbers"
+  },
+  {
+   "id": "R3",
+   "raised_by": "Akash/Atlas (final review)",
+   "item": "E1-05 claim_plain",
+   "was": "Gain from the overdue rule was positive in every one of the 40 demand patterns",
+   "now": "Gain from the overdue rule was positive in every one of the 40 demand-pattern variants (each drawn 25 times, giving the 1,000 demand paths)",
+   "evidence": "Atlas review A7: 40 demand-pattern variants are not the 1,000 demand paths",
+   "files_updated": "claim_register, approved_numbers"
+  },
+  {
+   "id": "R4",
+   "raised_by": "Akash/Atlas (final review)",
+   "item": "E1-05 denominator",
+   "was": "40 patterns",
+   "now": "40 demand-pattern variants",
+   "evidence": "Atlas review A7",
+   "files_updated": "claim_register, approved_numbers"
+  },
+  {
+   "id": "R5",
+   "raised_by": "Akash/Atlas (final review)",
+   "item": "E1-07 qualification",
+   "was": "\"Believed\" means acted on as certain; a reader who weighs reliability properly cannot lose on average",
+   "now": "\"Believed\" means acted on as certain. In theory a reader who weighs reliability correctly, and can ignore the answer, should not lose on average before any cost of asking; that assumes a correct model and no unaccounted costs",
+   "evidence": "Atlas review A5: qualify the value-of-information claim",
+   "files_updated": "claim_register, approved_numbers"
+  },
+  {
+   "id": "R6",
+   "raised_by": "Akash/Atlas (final review)",
+   "item": "E1-15 qualification",
+   "was": "Slightly worse on the main new problems (-0.004)",
+   "now": "Slightly worse on the main new problems (-0.004). The +0.004 is the average over all 8 robustness scenarios; in the severe-delay scenario alone the mean difference is about +0.039 (descriptive, exploratory; exp1_robustness_summary.csv)",
+   "evidence": "Atlas review A4: do not attach the 8-scenario average to the severe-delay scenario",
+   "files_updated": "claim_register, approved_numbers"
+  },
+  {
+   "id": "R7",
+   "raised_by": "Akash/Atlas (final review)",
+   "item": "E2-03 qualification",
+   "was": "Loss comes from misjudging reliability, not from information itself",
+   "now": "Loss comes from misjudging reliability. Information has non-negative expected value only with a correct model, optimal use of the answer, the option to ignore it and no unaccounted costs of asking or waiting",
+   "evidence": "Atlas review A5",
+   "files_updated": "claim_register, approved_numbers"
+  }
+ ],
+ "claim_corrections": [
+  {
+   "id": "E1-01",
+   "register": "both",
+   "field": "unit",
+   "old": "score (0-1, unitless; losses floored at 0)",
+   "new": "score, unitless: profit divided by an idealised reference (all demand sold, no holding cost) = 1, which is not necessarily achievable; losses floored at 0",
+   "reason": "Atlas review A3: 1 is an idealised reference, not a clairvoyant policy"
+  },
+  {
+   "id": "E1-02",
+   "register": "both",
+   "field": "claim_plain",
+   "old": "Gain from the overdue rule (stop counting an order 1+ period past its promise), same cohort",
+   "new": "Gain from the overdue rule (stop counting an order more than one period past its promise), same cohort",
+   "reason": "Atlas review A2: threshold is more than one period overdue (age > promise + 1 in ordersim.py)"
+  },
+  {
+   "id": "E1-05",
+   "register": "both",
+   "field": "claim_plain",
+   "old": "Gain from the overdue rule was positive in every one of the 40 demand patterns",
+   "new": "Gain from the overdue rule was positive in every one of the 40 demand-pattern variants (each drawn 25 times, giving the 1,000 demand paths)",
+   "reason": "Atlas review A7: 40 demand-pattern variants are not the 1,000 demand paths"
+  },
+  {
+   "id": "E1-05",
+   "register": "claim",
+   "field": "denominator",
+   "old": "40 patterns",
+   "new": "40 demand-pattern variants",
+   "reason": "Atlas review A7"
+  },
+  {
+   "id": "E1-07",
+   "register": "claim",
+   "field": "qualification",
+   "old": "\"Believed\" means acted on as certain; a reader who weighs reliability properly cannot lose on average",
+   "new": "\"Believed\" means acted on as certain. In theory a reader who weighs reliability correctly, and can ignore the answer, should not lose on average before any cost of asking; that assumes a correct model and no unaccounted costs",
+   "reason": "Atlas review A5: qualify the value-of-information claim"
+  },
+  {
+   "id": "E1-07",
+   "register": "numbers",
+   "field": "must_show_with",
+   "old": "\"Believed\" means acted on as certain; a reader who weighs reliability properly cannot lose on average",
+   "new": "\"Believed\" means acted on as certain. In theory a reader who weighs reliability correctly, and can ignore the answer, should not lose on average before any cost of asking; that assumes a correct model and no unaccounted costs",
+   "reason": "Atlas review A5"
+  },
+  {
+   "id": "E1-15",
+   "register": "claim",
+   "field": "qualification",
+   "old": "Slightly worse on the main new problems (-0.004)",
+   "new": "Slightly worse on the main new problems (-0.004). The +0.004 is the average over all 8 robustness scenarios; in the severe-delay scenario alone the mean difference is about +0.039 (descriptive, exploratory; exp1_robustness_summary.csv)",
+   "reason": "Atlas review A4: do not attach the 8-scenario average to the severe-delay scenario"
+  },
+  {
+   "id": "E1-15",
+   "register": "numbers",
+   "field": "must_show_with",
+   "old": "Slightly worse on the main new problems (-0.004)",
+   "new": "Slightly worse on the main new problems (-0.004). The +0.004 is the average over all 8 robustness scenarios; in the severe-delay scenario alone the mean difference is about +0.039 (descriptive, exploratory; exp1_robustness_summary.csv)",
+   "reason": "Atlas review A4"
+  },
+  {
+   "id": "E2-03",
+   "register": "both",
+   "field": "qualification",
+   "old": "Loss comes from misjudging reliability, not from information itself",
+   "new": "Loss comes from misjudging reliability. Information has non-negative expected value only with a correct model, optimal use of the answer, the option to ignore it and no unaccounted costs of asking or waiting",
+   "reason": "Atlas review A5"
+  },
+  {
+   "id": "E2-03",
+   "register": "numbers",
+   "field": "must_show_with",
+   "old": "Loss comes from misjudging reliability, not from information itself",
+   "new": "Loss comes from misjudging reliability. Information has non-negative expected value only with a correct model, optimal use of the answer, the option to ignore it and no unaccounted costs of asking or waiting",
+   "reason": "Atlas review A5"
   }
  ],
  "exp1": {
@@ -1185,7 +1330,7 @@
     },
     {
      "id": "B",
-     "label": "Write it off once 1 period overdue",
+     "label": "Write it off once more than 1 period overdue",
      "score": 0.466,
      "raw": 0.4507,
      "fill": 0.6421,
@@ -1454,21 +1599,21 @@
    "avg_inv": 0.0687,
    "n": 1000,
    "evidence": "Confirmatory synthetic",
-   "best_on_score": "Write it off once 1 period overdue",
+   "best_on_score": "Write it off once more than 1 period overdue",
    "best_on_fill": "Ask the supplier (answer always true)"
   },
   {
    "cohort": "C1",
    "cohort_label": "C1 unreliable delivery: 1, 2 or 3 periods or never; promised 2; 1,000 paths",
    "ratio": "1:1",
-   "choice": "Write it off once 1 period overdue",
+   "choice": "Write it off once more than 1 period overdue",
    "score": 0.2379,
    "raw": 0.1923,
    "fill": 0.5847,
    "avg_inv": 0.3924,
    "n": 1000,
    "evidence": "Confirmatory synthetic",
-   "best_on_score": "Write it off once 1 period overdue",
+   "best_on_score": "Write it off once more than 1 period overdue",
    "best_on_fill": "Ask the supplier (answer always true)"
   },
   {
@@ -1482,7 +1627,7 @@
    "avg_inv": 0.4486,
    "n": 1000,
    "evidence": "Confirmatory synthetic",
-   "best_on_score": "Write it off once 1 period overdue",
+   "best_on_score": "Write it off once more than 1 period overdue",
    "best_on_fill": "Ask the supplier (answer always true)"
   },
   {
@@ -1496,7 +1641,7 @@
    "avg_inv": 0.3476,
    "n": 1000,
    "evidence": "Confirmatory synthetic",
-   "best_on_score": "Write it off once 1 period overdue",
+   "best_on_score": "Write it off once more than 1 period overdue",
    "best_on_fill": "Ask the supplier (answer always true)"
   },
   {
@@ -1510,7 +1655,7 @@
    "avg_inv": 0.2193,
    "n": 1000,
    "evidence": "Confirmatory synthetic",
-   "best_on_score": "Write it off once 1 period overdue",
+   "best_on_score": "Write it off once more than 1 period overdue",
    "best_on_fill": "Ask the supplier (answer always true)"
   },
   {
@@ -1531,7 +1676,7 @@
    "cohort": "C1",
    "cohort_label": "C1 unreliable delivery: 1, 2 or 3 periods or never; promised 2; 1,000 paths",
    "ratio": "4:1",
-   "choice": "Write it off once 1 period overdue",
+   "choice": "Write it off once more than 1 period overdue",
    "score": 0.5044,
    "raw": 0.5044,
    "fill": 0.646,
@@ -1601,7 +1746,7 @@
    "cohort": "C1",
    "cohort_label": "C1 unreliable delivery: 1, 2 or 3 periods or never; promised 2; 1,000 paths",
    "ratio": "19:1",
-   "choice": "Write it off once 1 period overdue",
+   "choice": "Write it off once more than 1 period overdue",
    "score": 0.6555,
    "raw": 0.6555,
    "fill": 0.6956,
@@ -1657,7 +1802,7 @@
    "cohort": "C2",
    "cohort_label": "C2 severe delay: actual 5 to 10 periods (3 to 8 overdue) for 40% of orders, none lost; promised 2; 400 paths",
    "ratio": "1:1",
-   "choice": "Write it off once 1 period overdue",
+   "choice": "Write it off once more than 1 period overdue",
    "score": 0.1411,
    "raw": 0.0581,
    "fill": 0.6617,
@@ -1665,7 +1810,7 @@
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
    "best_on_score": "Weight it by its chance of arriving",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
@@ -1679,7 +1824,7 @@
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
    "best_on_score": "Weight it by its chance of arriving",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
@@ -1693,7 +1838,7 @@
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
    "best_on_score": "Weight it by its chance of arriving",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
@@ -1707,13 +1852,13 @@
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
    "best_on_score": "Weight it by its chance of arriving",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
    "cohort_label": "C2 severe delay: actual 5 to 10 periods (3 to 8 overdue) for 40% of orders, none lost; promised 2; 400 paths",
    "ratio": "4:1",
-   "choice": "Write it off once 1 period overdue",
+   "choice": "Write it off once more than 1 period overdue",
    "score": 0.5146,
    "raw": 0.5146,
    "fill": 0.7127,
@@ -1721,7 +1866,7 @@
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
    "best_on_score": "Weight it by its chance of arriving",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
@@ -1735,7 +1880,7 @@
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
    "best_on_score": "Weight it by its chance of arriving",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
@@ -1749,7 +1894,7 @@
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
    "best_on_score": "Weight it by its chance of arriving",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
@@ -1763,21 +1908,21 @@
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
    "best_on_score": "Weight it by its chance of arriving",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
    "cohort_label": "C2 severe delay: actual 5 to 10 periods (3 to 8 overdue) for 40% of orders, none lost; promised 2; 400 paths",
    "ratio": "19:1",
-   "choice": "Write it off once 1 period overdue",
+   "choice": "Write it off once more than 1 period overdue",
    "score": 0.7001,
    "raw": 0.7001,
    "fill": 0.7529,
    "avg_inv": 1.0031,
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
-   "best_on_score": "Write it off once 1 period overdue",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_score": "Write it off once more than 1 period overdue",
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
@@ -1790,8 +1935,8 @@
    "avg_inv": 0.37,
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
-   "best_on_score": "Write it off once 1 period overdue",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_score": "Write it off once more than 1 period overdue",
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
@@ -1804,8 +1949,8 @@
    "avg_inv": 0.37,
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
-   "best_on_score": "Write it off once 1 period overdue",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_score": "Write it off once more than 1 period overdue",
+   "best_on_fill": "Write it off once more than 1 period overdue"
   },
   {
    "cohort": "C2",
@@ -1818,8 +1963,8 @@
    "avg_inv": 0.4149,
    "n": 400,
    "evidence": "Confirmatory synthetic (H5) / descriptive",
-   "best_on_score": "Write it off once 1 period overdue",
-   "best_on_fill": "Write it off once 1 period overdue"
+   "best_on_score": "Write it off once more than 1 period overdue",
+   "best_on_fill": "Write it off once more than 1 period overdue"
   }
  ],
  "exp2": {

@@ -77,3 +77,23 @@ if (canWebGL && !saveData && !location.search.includes('poster')) {
 } else {
   $('#box').classList.add('no-gl');
 }
+
+// ---------- chart notes: lead with the takeaway and the limits; the rest one tap away ----------
+{
+  const KEEP = /^(What it means|Limits)$/;
+  let n = 0;
+  const mark = (dl: HTMLElement) => dl.querySelectorAll(':scope > div').forEach(d => {
+    const t = d.querySelector('dt')?.textContent?.trim() || '';
+    d.classList.toggle('extra', !KEEP.test(t));
+  });
+  document.querySelectorAll<HTMLElement>('dl.read').forEach(dl => {
+    if (!dl.id) dl.id = 'read' + ++n;
+    mark(dl);
+    new MutationObserver(() => mark(dl)).observe(dl, { childList: true });
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'read-more'; b.setAttribute('aria-controls', dl.id); b.setAttribute('aria-expanded', 'false');
+    b.textContent = 'More about this chart';
+    b.addEventListener('click', () => { const open = dl.classList.toggle('open'); b.setAttribute('aria-expanded', String(open)); b.textContent = open ? 'Show less' : 'More about this chart'; });
+    const wrap = document.createElement('div'); wrap.className = 'read-wrap'; dl.before(wrap); wrap.append(dl, b);
+  });
+}
