@@ -79,6 +79,7 @@ svg.chart .cell:focus-visible rect { stroke: var(--cyan); stroke-width: 3; }
 .fw-n { font-family: var(--display); font-size: 13px; color: var(--faint); }
 .fw-name { font-family: var(--display); font-size: 20px; }
 .fw-panel { padding: clamp(24px, 3.4vw, 44px); outline: none; }
+.fw-panel:focus-visible { box-shadow: inset 0 0 0 3px var(--cyan); }
 .fw-q { font-family: var(--display); font-size: clamp(26px, 3vw, 40px); line-height: 1.15; letter-spacing: -.02em; max-width: 22ch; margin-bottom: 28px; }
 .fw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; }
 .fw-grid span { display: block; font-size: 12.5px; color: var(--amber); margin-bottom: 6px; }
@@ -220,3 +221,16 @@ tr.mine2 { background: rgba(109, 227, 249, .07); }
 @media (max-width: 900px) { .stage-bar [data-k="q"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .sub-h { flex-direction: column; gap: 6px; } }
 @media (max-width: 900px) { .sea-scene, .wh-scene { min-height: 0; } }
+svg.chart .mark:focus-visible > :first-child, svg.chart .mark:hover > :first-child { stroke: #6DE3F9; stroke-width: 2; }
+.net-svg .pnode:focus-visible .halo { stroke: #6DE3F9; }
+.wh-scene svg, .sea-scene svg, .net-map svg { overflow: hidden; }
+
+.net-svg .pname { fill: #8C9AB4; font-size: 12.5px; }
+.net-svg .pnode[aria-pressed="true"] .pname { fill: var(--titanium); }
+@media (max-width: 640px) { .net-svg .pname { display: none; } }
+@media (max-width: 640px) {
+  .net-svg .pid { font-size: 22px; }
+  .net-svg .lens-t, .net-svg > text { font-size: 19px; }
+}
+/* keep scene labels readable where they cross drawn lines */
+#wh svg text, #sea svg text { paint-order: stroke; stroke: #0A1330; stroke-width: 3.5px; stroke-linejoin: round; }

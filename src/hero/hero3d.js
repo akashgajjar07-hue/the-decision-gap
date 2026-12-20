@@ -1,16 +1,17 @@
 // Real-time 3D hero. Ported from the approved creative prototype creative/prototypes/hero-3d.html
-// (three.js r170). Original scene code; all geometry, outlines and textures are made in code.
+// (second pass, Dec 20; three.js r170). Original scene code; all geometry, outlines and textures are made in code.
+// To take a newer prototype: copy its module script here, change the import paths and the WebGL catch, keep the wrapper.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { Reflector } from 'three/examples/jsm/objects/Reflector.js';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 
 export function initHero() {
-
 const $ = s => document.querySelector(s);
 const canvas = $('#gl'), box = $('#box');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
@@ -122,6 +123,20 @@ const room = new THREE.Group(); scene.add(room);
   glassRef.position.set(0, 8, -9.05); room.add(glassRef);
 }
 
+// outside: quay cranes on the waterfront with warning lights, and light strips in the ceiling that the floor reflects
+const blinkers = [];
+{
+  const dark = new THREE.MeshBasicMaterial({ color: '#070c1a', fog: false });
+  for (let i = 0; i < 7; i++) {
+    const c = new THREE.Group(), x = -60 + i * 19 + (i % 2) * 4, z = -62 - (i % 3) * 3;
+    for (const dz of [-2, 2]) { const leg = new THREE.Mesh(new THREE.BoxGeometry(0.6, 16, 0.6), dark); leg.position.set(0, 8, dz); c.add(leg); }
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 30), dark); beam.position.set(0, 16, 6); c.add(beam);
+    const red = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), new THREE.MeshBasicMaterial({ color: '#b8463c', fog: false, transparent: true })); red.position.set(0, 16.8, 20); c.add(red); blinkers.push(red.material);
+    c.position.set(x, -26, z); c.rotation.y = 0.05 * (i - 3); world.add(c);
+  }
+  for (const x of [-6, 0, 6]) { const strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 18), new THREE.MeshBasicMaterial({ color: '#9fc3ff' })); strip.position.set(x, 9.5, 2); room.add(strip); }
+}
+
 // light falling on the table from above, made visible by the haze in the room
 const shafts = new THREE.Group(); scene.add(shafts);
 {
@@ -199,7 +214,7 @@ function holoBox(w, h, d) {
   const e = new THREE.LineSegments(new THREE.EdgesGeometry(geo), holoEdge); e.position.y = h / 2; g.add(e);
   // floor lines, like levels inside a building
   const pts = []; for (let y = 0.03; y < h; y += 0.035) { pts.push(-w / 2, y, d / 2, w / 2, y, d / 2, w / 2, y, d / 2, w / 2, y, -d / 2); }
-  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.add(new THREE.LineSegments(lg, holoFloor));
+  if (pts.length) { const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3)); g.add(new THREE.LineSegments(lg, holoFloor)); }
   return g;
 }
 function warehouse(s = 1) {
@@ -270,6 +285,47 @@ const drone = new THREE.Group(); table.add(drone);
   drone.position.copy(NODES.store).add(new THREE.Vector3(0.12, 0.75, 0.05));
 }
 
+// ---------- the living digital twin: traffic, port, stock levels and a scanning sweep ----------
+const twin = { trucks: [], extra: [] };
+{
+  // port: two quay cranes and stacked containers, in the same light-drawn style as the buildings
+  const port = NODES.port;
+  for (const [dx, h] of [[-0.12, 0.3], [0.06, 0.26]]) {
+    const c = new THREE.Group();
+    const leg = holoBox(0.015, h, 0.015); const leg2 = leg.clone(); leg.position.set(0, 0, -0.05); leg2.position.set(0, 0, 0.05); c.add(leg, leg2);
+    const boom = holoBox(0.02, 0.018, 0.3); boom.position.set(0, h, 0.06); c.add(boom);
+    c.position.copy(port).add(new THREE.Vector3(dx, 0, -0.05)); pads.add(c);
+  }
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 1 + ((i + j) % 3); k++) {
+    const b = holoBox(0.055, 0.03, 0.025); b.position.copy(port).add(new THREE.Vector3(-0.1 + i * 0.06, k * 0.032, 0.1 + j * 0.03)); pads.add(b);
+  }
+  // stock on hand at each site: a column whose style says how sure we are
+  const stock = { supplier: [0.18, 'assumed'], hub: [0.26, 'known'], dc: [0.3, 'known'], store: [0.08, 'known'], air: [0.12, 'assumed'] };
+  for (const [k, [h, kind]] of Object.entries(stock)) {
+    const g = new THREE.CylinderGeometry(0.018, 0.018, h, 16, 1, true);
+    const m = new THREE.MeshBasicMaterial({ color: '#6DE3F9', transparent: true, opacity: kind === 'known' ? 0.75 : 0.25, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    const col = new THREE.Mesh(g, m); col.position.copy(NODES[k]).add(new THREE.Vector3(0.2, h / 2, 0.12)); pads.add(col);
+    const cap = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.004, 6, 24), new THREE.MeshBasicMaterial({ color: '#cff6ff' })); cap.rotation.x = Math.PI / 2; cap.position.copy(col.position).add(new THREE.Vector3(0, h / 2, 0)); pads.add(cap);
+  }
+  // a slow scanning sweep across the map
+  const sweep = new THREE.Mesh(new THREE.CircleGeometry(TR * 0.97, 96), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { a: { value: 0 } },
+    vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+    fragmentShader: 'uniform float a; varying vec2 vP; void main(){ float t = atan(vP.y, vP.x); float d = mod(a - t, 6.2831853); float s = exp(-d * 3.2) * 0.22; float r = length(vP) / ' + (TR * 0.97).toFixed(3) + '; s *= smoothstep(1.0, 0.85, r) * smoothstep(0.0, 0.2, r); gl_FragColor = vec4(vec3(0.35, 0.8, 1.0) * s, 1.); }'
+  }));
+  sweep.rotation.x = -Math.PI / 2; sweep.position.y = TABLE_Y + 0.004; table.add(sweep); twin.sweep = sweep;
+  // trucks on the road legs: a light-drawn box with two headlights each
+  const hl = new THREE.MeshBasicMaterial({ color: '#fff3d6' });
+  for (const [ri, n] of [[0, 3], [3, 3], [4, 2]]) for (let i = 0; i < n; i++) {
+    const t = new THREE.Group(); const body = holoBox(0.07, 0.035, 0.032); body.position.y = -0.005; t.add(body);
+    for (const z of [-0.01, 0.01]) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.006, 8, 8), hl); l.position.set(0.037, 0.01, z); t.add(l); }
+    table.add(t); twin.trucks.push({ t, r: routes[ri], o: i / n, dir: i % 2 ? -1 : 1 });
+  }
+  // a second ship heading the other way, and a second aircraft on the air leg
+  const ship2 = ship.clone(); ship2.scale.setScalar(0.85); table.add(ship2); twin.ship2 = ship2;
+  const plane2 = plane.clone(); plane2.scale.setScalar(1.0); table.add(plane2); twin.plane2 = plane2;
+}
+
 // the open order: an amber container over the order's route, a beam, and markers for plan and last scan
 const gap = new THREE.Group(); table.add(gap);
 const GAP_POS = orderRoute.curve.getPoint(0.55).clone();
@@ -303,7 +359,7 @@ const FIG = {
     blazerLine: 'M520 640 C540 700 560 760 572 860', // lapel edge catching light
     collar: 'M484 598 C494 612 508 628 522 642 L512 660 C498 646 488 628 482 610 Z',
     ell: [[438, 318, 170, 210], [470, 560, 120, 200], [380, 1600, 330, 1150]],
-    base: '#3a2418', base2: '#0c1428', split: 625, key: '#9fe6ff', keyI: 0.95, rim: '#5b86ff', rimI: 1.7, spec: 0.12, amb: 0.2
+    base: '#3a2418', base2: '#0c1428', split: 625, tex: 0.22, stub: [548, 478, 70, 62], key: '#9fe6ff', keyI: 0.95, rim: '#5b86ff', rimI: 1.7, spec: 0.12, amb: 0.2
   },
   robot: {
     body: 'M400 470 C330 450 290 390 288 320 C286 210 360 128 470 122 C570 118 630 180 644 250 L650 284 C648 290 644 292 642 296 C654 304 660 322 656 338 C652 346 646 350 640 352 C642 372 640 392 634 410 C628 430 616 446 600 456 L540 474 C530 476 524 480 522 488 L520 570 C560 580 620 610 660 660 C700 720 712 860 716 1000 L720 3000 L66 3000 L70 1000 C76 880 100 780 150 720 C190 672 250 640 300 626 C340 616 380 600 412 578 L418 500 C416 488 410 478 400 470 Z',
@@ -314,7 +370,7 @@ const FIG = {
     chest: 'M604 690 C640 740 660 800 666 880',
     shell: 'M196 760 C214 668 300 616 420 606 C540 598 634 640 676 716 C690 744 694 770 690 790 C640 760 560 744 470 746 C380 748 290 770 214 820 C200 806 194 784 196 760 Z',
     ell: [[468, 300, 188, 186], [470, 530, 60, 120], [392, 1600, 330, 1120]],
-    base: '#c9d4e1', base2: '#39414f', split: 640, key: '#d9f6ff', keyI: 0.95, rim: '#6da2ff', rimI: 0.8, spec: 0.85, amb: 0.2
+    base: '#c9d4e1', base2: '#39414f', split: 640, tex: 0.08, key: '#d9f6ff', keyI: 0.95, rim: '#6da2ff', rimI: 0.8, spec: 0.85, amb: 0.2
   }
 };
 const svgShapes = d => new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${d}"/></svg>`).paths.flatMap(p => SVGLoader.createShapes(p));
@@ -327,12 +383,14 @@ function figMaterial(f, override = {}) {
     uniforms: {
       uE: { value: e }, nE: { value: o.ell.length }, uBase: { value: new THREE.Color(o.base) }, uBase2: { value: new THREE.Color(o.base2) }, uSplit: { value: o.split },
       uKey: { value: new THREE.Color(o.key).multiplyScalar(o.keyI) }, uRim: { value: new THREE.Color(o.rim).multiplyScalar(o.rimI) }, uSpec: { value: o.spec }, uAmb: { value: o.amb },
-      uGap: { value: new THREE.Color('#FFB347') }, uGapI: { value: 0 }, uFade: { value: 1 }
+      uGap: { value: new THREE.Color('#FFB347') }, uGapI: { value: 0 }, uFade: { value: 1 }, uTex: { value: o.tex ?? 0.18 }, uStrand: { value: o.strand ?? 0 }, uStub: { value: new THREE.Vector4(...(o.stub || [0, 0, 1, 1])) }
     },
     vertexShader: 'varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
     fragmentShader: `
-      uniform vec4 uE[4]; uniform int nE; uniform vec3 uBase, uBase2, uKey, uRim, uGap; uniform float uSplit, uSpec, uAmb, uGapI, uFade;
+      uniform vec4 uE[4]; uniform int nE; uniform vec3 uBase, uBase2, uKey, uRim, uGap; uniform float uSplit, uSpec, uAmb, uGapI, uFade, uTex, uStrand; uniform vec4 uStub;
       varying vec2 vP;
+      float hh(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.-2.*f); return mix(mix(hh(i), hh(i+vec2(1,0)), f.x), mix(hh(i+vec2(0,1)), hh(i+vec2(1,1)), f.x), f.y); }
       void main(){
         float best = 1e9; vec2 bd = vec2(0.);
         for (int i = 0; i < 4; i++) { if (i >= nE) break; vec2 d = (vP - uE[i].xy) / uE[i].zw; float q = dot(d,d); if (q < best) { best = q; bd = d; } }
@@ -345,6 +403,10 @@ function figMaterial(f, override = {}) {
         float rim = pow(1. - n.z, 2.2) * max(dot(normalize(n.xy + 1e-4), normalize(B.xy)), 0.);
         float fr = pow(1. - n.z, 2.6) * max(dot(normalize(n.xy + 1e-4), normalize(L.xy)), 0.);
         vec3 H = normalize(L + vec3(0.,0.,1.)); float sp = pow(max(dot(n, H), 0.), 38.) * uSpec;
+        float tx = vn(vP * 0.045) * 0.6 + vn(vP * 0.16) * 0.3 + vn(vP * 0.6) * 0.1;
+        base *= 1. + (tx - 0.5) * uTex * 2.;
+        { vec2 sd = (vP - uStub.xy) / uStub.zw; float sm = (1. - smoothstep(0.6, 1., length(sd))) * step(0.5, uStub.z); base *= 1. - sm * (0.35 + 0.4 * step(0.55, hh(floor(vP * 0.9)))); }
+        if (uStrand > 0.) { float st = vn(vec2(vP.x * 0.35 + vP.y * 0.12, vP.y * 0.02)); base *= 0.55 + uStrand * 1.4 * st; sp *= 0.4 + st; }
         vec3 c = base * (uAmb + dif * uKey) + uRim * rim + uKey * fr * 0.55 + uKey * sp + uGap * uGapI * dif * 0.35;
         float fade = pow(1. - smoothstep(860., 1180., vP.y), 1.6);   // the body falls away into the dark below the table line
         gl_FragColor = vec4(c * mix(0.25, 1., fade), uFade * fade);
@@ -357,7 +419,7 @@ function buildFigure(name) {
   const body = new THREE.Mesh(new THREE.ShapeGeometry(svgShapes(f.body), 24), figMaterial(f)); g.add(body);
   const glowMat = new THREE.MeshBasicMaterial({ color: '#8eeeff', side: THREE.DoubleSide, transparent: true });
   if (name === 'analyst') {
-    const hair = new THREE.Mesh(new THREE.ShapeGeometry(svgShapes(f.hair), 24), figMaterial(f, { base: '#07080c', base2: '#07080c', spec: 0.35, rim: '#6f8fff', rimI: 1.1, key: '#9fe6ff', keyI: 0.5 })); hair.position.z = 0.5; g.add(hair);
+    const hair = new THREE.Mesh(new THREE.ShapeGeometry(svgShapes(f.hair), 24), figMaterial(f, { base: '#0b0c11', base2: '#0b0c11', spec: 0.5, rim: '#6f8fff', rimI: 1.1, key: '#9fe6ff', keyI: 0.5, strand: 0.9 })); hair.position.z = 0.5; g.add(hair);
     const ear = new THREE.Mesh(new THREE.ShapeGeometry(svgShapes(f.ear), 16), figMaterial(f, { ell: [[448, 328, 30, 40]], keyI: 0.6 })); ear.position.z = 0.8; g.add(ear);
     const lens = new THREE.Mesh(new THREE.ShapeGeometry(svgShapes(f.lens), 12), new THREE.MeshBasicMaterial({ color: '#7fdcff', transparent: true, opacity: 0.55, side: THREE.DoubleSide })); lens.position.z = 1.2; g.add(lens);
     const arm = new THREE.Mesh(new THREE.ShapeGeometry(svgShapes(f.arm), 4), new THREE.MeshBasicMaterial({ color: '#141821', side: THREE.DoubleSide })); arm.position.z = 1.1; g.add(arm);
@@ -412,11 +474,19 @@ composer.addPass(new RenderPass(scene, camera));
 const bloom = new UnrealBloomPass(new THREE.Vector2(1, 1), 0.5, 0.55, 0.94);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
+// film grain and a soft vignette, applied after tone mapping, so flat colour areas read as photographed light
+const grain = new ShaderPass({
+  uniforms: { tDiffuse: { value: null }, t: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }',
+  fragmentShader: 'uniform sampler2D tDiffuse; uniform float t; varying vec2 vUv; float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233)) + t) * 43758.5453); } void main(){ vec4 c = texture2D(tDiffuse, vUv); float n = h(vUv * 1000.) - 0.5; c.rgb += n * 0.035; float v = smoothstep(1.15, 0.35, length((vUv - 0.5) * vec2(1.25, 1.))); c.rgb *= mix(0.72, 1., v); gl_FragColor = c; }'
+});
+composer.addPass(grain);
 
 // ---------- framing: the copy sits left on desktop, so the table sits right of centre ----------
 const camBase = new THREE.Vector3(), lookAt = new THREE.Vector3();
-const FIGPOS = { analyst: new THREE.Vector3(-3.05, 3.45, -0.7), robot: new THREE.Vector3(3.05, 3.5, -1.0) };
-const VIEW_DIR = new THREE.Vector3(0.8, 2.85, 15.5).normalize();
+const FIGPOS = { analyst: new THREE.Vector3(-2.85, 3.4, -1.0), robot: new THREE.Vector3(2.9, 3.45, -1.25) };
+const VIEW_DIR = new THREE.Vector3(0.8, 4.4, 15.5).normalize();
+const deckLeftQ = matchMedia('(min-width: 1101px)');
 function frame() {
   const w = box.clientWidth, h = box.clientHeight, narrow = narrowQ.matches;
   renderer.setSize(w, h, false); composer.setSize(w, h);
@@ -425,10 +495,10 @@ function frame() {
   const ui = narrow ? 0 : Math.min(w * 0.33, 470) + Math.max(w * 0.03, 16) + 48;
   camera.fov = narrow ? 34 : 26;
   const hf = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.aspect);
-  const span = narrow ? 6.3 : 7.8, D = span / (((w - ui) / w) * 2 * Math.tan(hf));
-  lookAt.set(0, narrow ? 1.95 : 1.75, 0);
+  const span = narrow ? 6.0 : deckLeftQ.matches ? 6.3 : 6.9, D = span / (((w - ui) / w) * 2 * Math.tan(hf));
+  lookAt.set(0, narrow ? 1.75 : 1.6, 0);
   camBase.copy(lookAt).addScaledVector(VIEW_DIR, D);
-  camera.setViewOffset(w, h, -ui / 2, h * (narrow ? 0.06 : 0.1), w, h);
+  camera.setViewOffset(w, h, -ui / 2, h * (narrow ? 0.04 : deckLeftQ.matches ? -0.06 : 0.09), w, h);
   camera.updateProjectionMatrix();
   figures.analyst.holder.position.copy(FIGPOS.analyst); figures.robot.holder.position.copy(FIGPOS.robot);
   for (const t of tags) if (t.wide) t.el.classList.toggle('gone', narrow);
@@ -446,8 +516,24 @@ let lens = 'all', day = 1, status = 'unknown';
 $('#cap').innerHTML = caps.all;
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
   lens = b.dataset.l; document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  $('#cap').innerHTML = caps[lens]; applyState();
+  $('#cap').innerHTML = caps[lens]; document.querySelectorAll('.pin').forEach(x => x.setAttribute('aria-pressed', 'false')); applyState();
 }));
+// decision points on the table: each one says what kind of knowledge it is and whether checking it would change the answer
+const PINS = {
+  shelf: { k: 'known', at: () => NODES.store, cap: '<b>Shelf count · Known.</b> 20 units were counted on the shelf this morning. Checking again would not change the answer.' },
+  lead: { k: 'assumed', at: () => routes[4].curve.getPoint(0.5), cap: '<b>Supplier lead time · Assumed.</b> The plan uses the same lead time every time. If it is really longer, the order is late, not lost, and a new order would double the stock.' },
+  berth: { k: 'assumed', at: () => NODES.port, cap: '<b>Port berth · Assumed.</b> The schedule says the ship docks on time. One phone call to the port would confirm it.' }
+};
+document.querySelectorAll('.pin').forEach(b => {
+  const d = PINS[b.dataset.p]; b.dataset.k = d.k;
+  b.addEventListener('click', () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    document.querySelectorAll('.pin').forEach(x => x.setAttribute('aria-pressed', x === b && on));
+    lens = on ? d.k : 'all';
+    document.querySelectorAll('.seg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.l === lens));
+    $('#cap').innerHTML = on ? d.cap : caps.all; applyState();
+  });
+});
 const DUE = 6, LAST = 3;
 function applyState() {
   for (const r of routes) {
@@ -516,6 +602,7 @@ const tags = [
   { el: tGap, obj: () => gap.getObjectByName('crate').getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0, 0.32, 0)), dx: -0.5 },
   { wide: true, el: $('#tAnalyst'), obj: () => figures.analyst.holder.localToWorld(figHead.analyst.clone().add(new THREE.Vector3(0, 0.36, 0))), dx: -0.5 }
 ];
+document.querySelectorAll('.pin').forEach(el => tags.push({ el, obj: () => table.localToWorld(PINS[el.dataset.p].at().clone().add(new THREE.Vector3(0, 0.16, 0))), dx: -0.5, below: true }));
 const v = new THREE.Vector3();
 function placeTags() {
   const w = box.clientWidth, h = box.clientHeight;
@@ -523,7 +610,7 @@ function placeTags() {
     v.copy(t.obj()).project(camera);
     const x = (v.x * 0.5 + 0.5) * w, y = (-v.y * 0.5 + 0.5) * h;
     const ew = t.el.offsetWidth, eh = t.el.offsetHeight;
-    t.el.style.transform = `translate(${Math.max(8, Math.min(w - ew - 8, x + t.dx * ew)).toFixed(1)}px,${Math.max(8, Math.min(h - eh - 8, y - eh)).toFixed(1)}px)`;
+    t.el.style.transform = `translate(${Math.max(8, Math.min(w - ew - 8, x + t.dx * ew)).toFixed(1)}px,${Math.max(narrowQ.matches ? 8 : 74, Math.min(h - eh - 8, y - eh)).toFixed(1)}px)`;
   }
 }
 
@@ -556,6 +643,15 @@ function step(t, once) {
     ship.position.copy(seaCurve.getPoint(0.35 + 0.05 * Math.sin(s * 0.25)));
     plane.position.copy(flightCurve.getPoint((s * 0.05) % 1)); plane.lookAt(flightCurve.getPoint(((s * 0.05) % 1) + 0.01 > 1 ? 1 : (s * 0.05) % 1 + 0.01)); plane.rotateY(-Math.PI / 2);
     drone.position.y = TABLE_Y + 0.75 + Math.sin(s * 1.3) * 0.03;
+    blinkers.forEach((m, i) => m.opacity = 0.35 + 0.65 * (Math.sin(s * 2.2 + i * 1.7) > 0.6 ? 1 : 0));
+    twin.sweep.material.uniforms.a.value = (s * 0.35) % 6.2831853;
+    for (const tr of twin.trucks) {
+      let k = (s * 0.035 + tr.o) % 1; if (tr.dir < 0) k = 1 - k;
+      const p = tr.r.curve.getPoint(k), q = tr.r.curve.getPoint(Math.min(0.999, Math.max(0.001, k + 0.01 * tr.dir)));
+      tr.t.position.copy(p).add(new THREE.Vector3(0, 0.025, 0)); tr.t.lookAt(q.x, p.y + 0.025, q.z); tr.t.rotateY(-Math.PI / 2);
+    }
+    twin.ship2.position.copy(seaCurve.getPoint(0.72 - 0.04 * Math.sin(s * 0.2))); twin.ship2.lookAt(seaCurve.getPoint(0.6)); twin.ship2.rotateY(-Math.PI / 2);
+    { const c = routes[2].curve, k = (s * 0.07) % 1; twin.plane2.position.copy(c.getPoint(k)); twin.plane2.lookAt(c.getPoint(Math.min(1, k + 0.01))); twin.plane2.rotateY(-Math.PI / 2); }
     const wave = gap.getObjectByName('wave'); const k = (s * 0.5) % 1; wave.scale.setScalar(1 + k * 1.6); wave.material.opacity = 0.6 * (1 - k);
     gap.getObjectByName('crate').position.y = GAP_POS.y + 0.55 + Math.sin(s * 1.1) * 0.025;
     figures.robot.g.userData.eye.opacity = 0.75 + 0.25 * Math.sin(s * 1.6);
@@ -563,9 +659,12 @@ function step(t, once) {
   } else {
     ship.position.copy(seaCurve.getPoint(0.35)); plane.position.copy(flightCurve.getPoint(0.6));
     for (const r of routes) r.pulses.forEach((p, i) => p.m.position.copy(r.curve.getPoint(0.25 + i * 0.5)));
+    for (const tr of twin.trucks) { tr.t.position.copy(tr.r.curve.getPoint(tr.o)).add(new THREE.Vector3(0, 0.025, 0)); }
+    twin.ship2.position.copy(seaCurve.getPoint(0.72)); twin.plane2.position.copy(routes[2].curve.getPoint(0.4));
   }
   ship.lookAt(seaCurve.getPoint(0.36)); ship.rotateY(-Math.PI / 2);
   dust.uniforms.t.value = moving ? s : 12;
+  grain.uniforms.t.value = moving ? (s % 10) : 1;
   figures.analyst.holder.quaternion.copy(camera.quaternion); figures.robot.holder.quaternion.copy(camera.quaternion);
   composer.render();
   placeTags();
@@ -580,7 +679,7 @@ new IntersectionObserver(es => es.forEach(e => { visible = e.isIntersecting; if 
 reduce.addEventListener('change', () => { if (reduce.matches) stop(); else kick(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else kick(); });
 const ro = new ResizeObserver(frame); ro.observe(box);
-narrowQ.addEventListener('change', frame);
+narrowQ.addEventListener('change', frame); deckLeftQ.addEventListener('change', frame);
 
 // first visit: the days run once so the order slips from due to overdue; reduced motion opens on day 9
 frame();

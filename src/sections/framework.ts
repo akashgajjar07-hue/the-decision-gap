@@ -50,6 +50,7 @@ const ICONS: Record<string, string> = {
   leaf: 'M-9,9 C-9,-4 0,-10 10,-10 C10,2 2,10 -9,9 Z M-9,9 L4,-4',
   drone: 'M-10,-6 h6 M4,-6 h6 M-7,-6 v4 M7,-6 v4 M-7,-2 h14 v5 h-14 z M0,3 v5',
 };
+const SHORT: Record<string, string> = { '01': 'Planning Desk', '02': 'Forecast vs Instinct', '03': 'Grounded No More', '04': 'Against the Current', '05': 'The Last Dose', '06': 'Before It Spoils', '07': 'Case for Flight' };
 let selectProject: (id: string) => void = () => {};
 
 export function initNetwork() {
@@ -82,7 +83,8 @@ export function initNetwork() {
     svg('circle', { r: 34, class: 'halo' }, g);
     svg('circle', { r: 26, class: 'disc' }, g);
     svg('path', { d: ICONS[p.icon], class: 'ico' }, g);
-    const lbl = text(g, 0, 50, p.id, { class: 'pid', 'text-anchor': 'middle' });
+    text(g, 0, 50, p.id, { class: 'pid', 'text-anchor': 'middle' });
+    text(g, 0, 68, SHORT[p.id] || p.title, { class: 'pname', 'text-anchor': 'middle', 'aria-hidden': 'true' });
     g.addEventListener('click', () => selectProject(p.id));
     g.addEventListener('keydown', (e: Event) => { const k = (e as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { e.preventDefault(); selectProject(p.id); } });
     nodes.push(g);

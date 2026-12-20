@@ -203,7 +203,7 @@ export function heatmap(o: { rows: number[]; cols: number[]; value: (r: number, 
     const narrow = w < 560;
     const L = narrow ? 48 : 120, T = 52, cw = (w - L - 8) / o.cols.length, ch = narrow ? 40 : 46;
     const H = T + o.rows.length * ch + 30;
-    const s = svg('svg', { viewBox: `0 0 ${w} ${H}`, width: w, height: H, role: 'grid', 'aria-label': `${o.rowLabel} by ${o.colLabel}` });
+    const s = svg('svg', { viewBox: `0 0 ${w} ${H}`, width: w, height: H, role: 'group', 'aria-label': `${o.rowLabel} by ${o.colLabel}` });
     text(s, L, 14, o.colLabel + ' →', { fill: C.faint, 'font-size': 12 });
     o.cols.forEach((c, j) => text(s, L + j * cw + cw / 2, T - 10, o.cfmt(c), { fill: C.muted, 'font-size': 12.5, 'text-anchor': 'middle' }));
     text(s, 0, H - 6, '↑ ' + o.rowLabel, { fill: C.faint, 'font-size': 12 });

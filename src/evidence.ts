@@ -63,7 +63,7 @@ fl.addEventListener('click', e => { const b = (e.target as HTMLElement).closest(
 renderClaims('all');
 
 // corrections
-$('#corTable').innerHTML = `<thead><tr><th scope="col">Item</th><th scope="col">Was</th><th scope="col">Now</th><th scope="col">Raised by</th></tr></thead><tbody>${E.corrections.map((c: any) => `<tr><th scope="row">${esc(c.item)}</th><td>${esc(c.was)}</td><td>${esc(c.now)}</td><td>${esc(c.raised_by)}</td></tr>`).join('')}</tbody>`;
+$('#corTable').innerHTML = `<thead><tr><th scope="col">Item</th><th scope="col">Was</th><th scope="col">Now</th><th scope="col">Raised by</th></tr></thead><tbody>${E.corrections.map((c: any) => `<tr><th scope="row">${esc(c.item)}</th><td data-l="Was">${esc(c.was)}</td><td data-l="Now">${esc(c.now)}</td><td data-l="Raised by">${esc(c.raised_by)}</td></tr>`).join('')}</tbody>`;
 
 // sources
 const srcT = $('#srcTable');
@@ -71,7 +71,7 @@ function renderSources(q: string) {
   const rows = (E.sources as any[]).filter(s => !q || (s.authors + s.title + s.venue + s.relevance + s.finding).toLowerCase().includes(q.toLowerCase()));
   srcT.innerHTML = `<thead><tr><th scope="col">Source</th><th scope="col">What we take from it</th><th scope="col">How much we read</th></tr></thead><tbody>${rows.map(s => {
     const u = s.doi_or_url.startsWith('http') ? s.doi_or_url : 'https://doi.org/' + s.doi_or_url;
-    return `<tr><th scope="row"><span class="s-au">${esc(s.authors)} (${esc(s.year)})</span><a href="${esc(u)}" rel="noopener">${esc(s.title)}</a><small>${esc(s.venue)}</small></th><td>${esc(s.finding)}</td><td>${esc(s.access_status)}</td></tr>`;
+    return `<tr><th scope="row"><span class="s-au">${esc(s.authors)} (${esc(s.year)})</span><a href="${esc(u)}" rel="noopener">${esc(s.title)}</a><small>${esc(s.venue)}</small></th><td data-l="What we take from it">${esc(s.finding)}</td><td data-l="How much we read">${esc(s.access_status)}</td></tr>`;
   }).join('')}</tbody>`;
 }
 $<HTMLInputElement>('#srcSearch').addEventListener('input', e => renderSources((e.target as HTMLInputElement).value));

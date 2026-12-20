@@ -126,13 +126,14 @@ function drawWarehouse(host: HTMLElement, st: Step, truth: Truth, _rule: Rule) {
     if (overdue) svg('circle', { cx: c[0], cy: c[1], r: 58, fill: truth === 'lost' ? 'url(#whCoral)' : 'url(#whAmber)' }, s);
     const g = box(px, 0, 0, 1.8, 1.6, 1.4, !overdue ? 'transit' : truth === 'lost' ? 'lost' : 'amber');
     if (overdue) { g.setAttribute('filter', 'url(#whGlow)'); if (!reduceMotion()) g.classList.add('pulse'); }
-    const tl = iso(px + .9, .8, 3.3);
+    const tl3b = iso(px + .9, .8, 2.6), G = 19;
+    const tl = [tl3b[0], tl3b[1] - 2 * G];
     text(s, tl[0], tl[1], overdue ? `200 units · ${late} period${late > 1 ? 's' : ''} overdue` : '200 units · due period 2', { fill: overdue ? C.amber : C.known, 'font-size': 13.5, 'font-weight': 600, 'text-anchor': 'middle' });
     const counted = o1.counted;
-    const tl2 = iso(px + .9, .8, 2.8);
-    text(s, tl2[0], tl2[1] + 2, !overdue ? 'counted as coming' : counted ? 'still counted as coming' : 'written off: no longer counted', { fill: counted ? C.muted : C.known, 'font-size': 12, 'text-anchor': 'middle', class: 'minor' });
-    if (overdue && truth === 'lost') { const tl3 = iso(px + .9, .8, 2.3); text(s, tl3[0], tl3[1], 'in reality: lost, never coming', { fill: C.harm, 'font-size': 12, 'text-anchor': 'middle' }); }
-    if (overdue && truth === 'late') { const tl3 = iso(px + .9, .8, 2.3); text(s, tl3[0], tl3[1], 'in reality: late, arrives period 7', { fill: C.amber, 'font-size': 12, 'text-anchor': 'middle' }); }
+    const tl2 = [tl3b[0], tl3b[1] - G];
+    text(s, tl2[0], tl2[1], !overdue ? 'counted as coming' : counted ? 'still counted as coming' : 'written off: no longer counted', { fill: counted ? C.muted : C.known, 'font-size': 12, 'text-anchor': 'middle', class: 'minor' });
+    if (overdue && truth === 'lost') { text(s, tl3b[0], tl3b[1], 'in reality: lost, never coming', { fill: C.harm, 'font-size': 12, 'text-anchor': 'middle' }); }
+    if (overdue && truth === 'late') { text(s, tl3b[0], tl3b[1], 'in reality: late, arrives period 7', { fill: C.amber, 'font-size': 12, 'text-anchor': 'middle' }); }
   } else if (st.o1 === 'arrived') {
     const p = iso(11, 1.2, .4); text(s, p[0], p[1], 'The late 200 units arrived in period 7', { fill: C.known, 'font-size': 12.5, 'text-anchor': 'middle' });
   }
