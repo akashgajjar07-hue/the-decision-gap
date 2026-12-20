@@ -1,0 +1,27 @@
+{
+  "name": "the-decision-gap",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Project 08 — The Decision Gap. What would change the answer?",
+  "type": "module",
+  "scripts": {
+    "data": "python3 -I scripts/build_data.py",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "qa": "node qa/run-qa.mjs"
+  },
+  "dependencies": {
+    "@fontsource/inter": "5.1.1",
+    "@fontsource/space-grotesk": "5.1.1",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.170.0",
+    "playwright": "1.49.1",
+    "typescript": "5.7.3",
+    "vite": "6.0.7",
+    "vitest": "2.1.8"
+  }
+}

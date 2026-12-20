@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Decision Gap · What would change the answer? · Project 08</title>
+<meta name="description" content="Project 08 of The Intelligent Chain by Akash Gajjar. Two simulated supply chain experiments and seven earlier investigations ask one question: before buying a smarter model, what would actually change the answer?">
+<meta name="theme-color" content="#04070F">
+<meta property="og:title" content="The Decision Gap · What would change the answer?">
+<meta property="og:description" content="A supply chain investigation into human judgement, information and decision rules. Simulated experiments, published research and a practical checklist.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="./hero-poster.jpg">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<link rel="preload" as="image" href="./hero-poster.jpg" fetchpriority="high">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<header class="bar" id="bar">
+  <a class="mark" href="#top"><i aria-hidden="true"></i>The Decision Gap <small>Project 08</small></a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav">Menu</button>
+  <nav id="siteNav" aria-label="Sections">
+    <ul>
+      <li><a href="#order">Experiments</a></li>
+      <li><a href="#framework">Framework</a></li>
+      <li><a href="#projects">Seven projects</a></li>
+      <li><a href="#room">Decision Room</a></li>
+      <li><a href="evidence.html">Evidence</a></li>
+    </ul>
+  </nav>
+  <span class="progress" id="progress" aria-hidden="true"></span>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top" aria-labelledby="heroTitle">
+  <div class="copy" id="copy">
+    <p class="kicker">Project 08 · The Intelligent Chain</p>
+    <h1 id="heroTitle">The Decision Gap.</h1>
+    <p class="sub">What would change the answer?</p>
+    <p class="intro">AI can find an answer in seconds. But a great decision depends on what the system knows, what it assumes, and what actually happens in the real world. Before buying a smarter model, ask what is really missing.</p>
+    <div class="ctas"><a class="btn primary" href="#order">Explore the experiments</a><a class="btn ghost" href="evidence.html">See the research</a></div>
+    <p class="note-small">An independent supply chain portfolio investigation using simulated experiments and published research.</p>
+  </div>
+  <div class="canvasbox" id="box">
+    <img class="poster" src="./hero-poster.jpg" width="1600" height="1000" alt="" decoding="async">
+    <canvas id="gl" tabindex="0" role="img" aria-label="A 3D scene: an analyst and a white humanoid robot lean over a glass planning table high above a port at night. On the table, warehouses, a container ship, an aircraft and a drone are linked by glowing cyan routes. At the centre an amber container hovers over an order whose status is unconfirmed."></canvas>
+    <div class="tag3 robot" id="tRobot" aria-hidden="true"><small>What the formula says</small><b id="recTxt">Order 0 units.</b> 20 + 200 = 220 target</div>
+    <button type="button" class="tag3" id="tGap" aria-expanded="false" aria-controls="panel"><small>Open order · 200 units</small><b id="gapTxt">On its way · due day 6</b><span class="open">Open the order</span></button>
+    <div class="tag3" id="tAnalyst" aria-hidden="true"><small>The analyst</small>Is it late, or is it lost?</div>
+  </div>
+  <section class="panel" id="panel" hidden aria-labelledby="pt">
+    <button class="x" type="button" id="close" aria-label="Close the open order">×</button>
+    <h2 id="pt">The open order: what if we knew?</h2>
+    <p class="illus">Teaching example, not a result. It ignores demand during the delivery time and other limits.</p>
+    <div class="facts"><div><span>On hand</span><b>20</b></div><div><span>Recorded as coming</span><b>200</b></div><div><span>Target</span><b>220</b></div></div>
+    <div class="st" role="group" aria-label="If its status were known">
+      <button type="button" data-s="arrived" aria-pressed="false">It arrives</button>
+      <button type="button" data-s="lost" aria-pressed="false">It is lost</button>
+      <button type="button" data-s="unknown" aria-pressed="true">Unconfirmed</button>
+    </div>
+    <div class="out" id="out" aria-live="polite"></div>
+  </section>
+  <section class="deck" aria-label="Explore the network">
+    <h2 id="lensL">Look at the network through a lens</h2>
+    <div class="seg" role="group" aria-labelledby="lensL">
+      <button type="button" data-l="all" aria-pressed="true">All</button>
+      <button type="button" data-l="known" aria-pressed="false"><i style="background:var(--cyan)"></i>Known</button>
+      <button type="button" data-l="assumed" aria-pressed="false"><i style="border:2px dashed var(--cyan)"></i>Assumed</button>
+      <button type="button" data-l="unknown" aria-pressed="false"><i style="background:var(--amber)"></i>Unknown</button>
+    </div>
+    <p class="cap" id="cap" aria-live="polite"></p>
+    <div class="time">
+      <button class="play" type="button" id="play" aria-label="Play the 14 days"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="pi" d="M3 2 L14 8 L3 14 Z" fill="currentColor"/></svg></button>
+      <div class="slider"><label for="day"><span>Day <b id="dayOut">1</b> of 14 · due day 6</span><span>Illustrative timeline</span></label>
+      <input type="range" id="day" min="1" max="14" step="1" value="1" aria-valuetext="Day 1"></div>
+    </div>
+    <div class="ledger" aria-live="polite">
+      <div class="sys"><span>What the system counts</span><b>Order 0</b></div>
+      <div class="real" id="real"><span>What is confirmed</span><b id="realB">On its way</b></div>
+    </div>
+  </section>
+  <div class="ctrl"><button type="button" id="pause" aria-pressed="false">Pause motion</button></div>
+</section>
+
+<!-- ================= 30 SECONDS ================= -->
+<section class="brief" id="brief" aria-labelledby="briefTitle">
+  <div class="wrap">
+    <div class="brief-head rv">
+      <p class="eyebrow"><b>30 s</b> The short version</p>
+      <h2 id="briefTitle">Two new experiments, one question: what would change the answer?</h2>
+    </div>
+    <div class="findings">
+      <article class="finding good rv">
+        <p class="big num"><span data-check="E1-02">+0.27</span><small>score points</small></p>
+        <h3>Reading an overdue order as lost repaired most of the damage.</h3>
+        <p>In <span data-check="c1.problems">3,000</span> simulated problems where some deliveries never came, a standard ordering formula kept waiting for them. Writing an order off once it was one period overdue raised demand met from <span data-check="E1-03a">22%</span> to <span data-check="E1-03b">64%</span>.</p>
+        <span class="ev conf">Confirmatory synthetic</span>
+      </article>
+      <article class="finding harm rv">
+        <p class="big num"><span data-check="sev11">−0.19</span><small>score points</small></p>
+        <h3>The same rule backfired when late stock did arrive.</h3>
+        <p>When 40% of orders came 3 to 8 periods late and none were lost, the rule lowered the score where profit equalled holding cost, and raised it where profit was 19 times holding cost.</p>
+        <span class="ev expl">Exploratory split of a confirmatory test</span>
+      </article>
+      <article class="finding money rv">
+        <p class="big num">AED <span data-check="E2-02">5,080</span></p>
+        <h3>One true answer from one ship line was worth this much.</h3>
+        <p>In one modelled port-disruption case, before the cost of asking. Trusting a 60%-reliable answer as if it were 90% reliable cost AED <span data-check="E2-03">2,940</span> instead.</p>
+        <span class="ev conf">Confirmatory in a limited sense</span>
+      </article>
+    </div>
+    <div class="brief-close rv">
+      <p>Before buying a smarter model, find which part of the decision is failing: the facts, how they are read, the method or the goal.</p>
+      <div class="paths" aria-label="Choose how deep to go">
+        <a class="btn primary" href="#order">Five-minute tour</a>
+        <a class="btn ghost" href="#room">Try the Decision Room</a>
+        <a class="btn ghost" href="evidence.html">Full evidence</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 01 THE ORDER THAT NEVER CAME ================= -->
+<section class="chapter" id="order" aria-labelledby="orderTitle">
+  <div class="wrap">
+    <header class="ch-head rv">
+      <p class="ch-no"><b>01</b> Experiment one</p>
+      <h2 id="orderTitle">The order that never came.</h2>
+      <p class="standfirst"><strong>The system thought the stock was coming. It never arrived.</strong> A common ordering formula counts every open order as stock on its way. If an order is lost, the formula keeps waiting for it and stops ordering.</p>
+    </header>
+
+    <div class="two rv">
+      <div>
+        <p class="lede">The fix needed no new data and no smarter model. It needed a different reading of one fact: an order that is overdue.</p>
+      </div>
+      <div class="prose">
+        <p>Planning systems decide how much to order from the <strong>inventory position</strong>: stock on the shelf, plus orders on their way, minus stock already promised. If the position is below the target, order the difference.</p>
+        <p>The weak point is the middle term. The system cannot see a lost shipment. It only sees an open purchase order that has not been closed. Counted as stock, that order hides a shortage.</p>
+        <p>Try it below. Then see what happened across thousands of simulated problems, including the case where the same fix does harm.</p>
+      </div>
+    </div>
+
+    <!-- interactive warehouse (illustrative) -->
+    <div class="stage wh rv" id="wh" style="margin-top:clamp(40px,5vw,64px)">
+      <div class="stage-bar">
+        <div class="wh-controls">
+          <div class="ctl"><span id="whTruthL">What really happened to the order</span>
+            <div class="seg" role="group" aria-labelledby="whTruthL" data-k="truth">
+              <button type="button" data-v="lost" aria-pressed="true"><i style="background:var(--coral)"></i>Lost</button>
+              <button type="button" data-v="late" aria-pressed="false"><i style="background:var(--amber)"></i>Late, arrives in period 7</button>
+            </div></div>
+          <div class="ctl"><span id="whRuleL">How the system reads it</span>
+            <div class="seg" role="group" aria-labelledby="whRuleL" data-k="rule">
+              <button type="button" data-v="keep" aria-pressed="true">Keep counting it</button>
+              <button type="button" data-v="writeoff" aria-pressed="false">Write off when 1 period overdue</button>
+            </div></div>
+        </div>
+        <span class="ev illus">Illustrative teaching model</span>
+      </div>
+      <div class="wh-body">
+        <div class="wh-scene" id="whScene" role="img" aria-label="Warehouse view, updated for the chosen period"></div>
+        <aside class="wh-ledger" aria-live="polite" id="whLedger"></aside>
+      </div>
+      <div class="wh-time">
+        <button class="play" type="button" id="whPlay" aria-label="Play periods 0 to 10"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2 L14 8 L3 14 Z" fill="currentColor"/></svg></button>
+        <label class="wh-slider" for="whT"><span>Period <b id="whTOut">0</b> of 10 · order due in period 2</span>
+          <input type="range" id="whT" min="0" max="10" step="1" value="0"></label>
+        <div class="wh-strip" id="whStrip" aria-hidden="true"></div>
+      </div>
+      <p class="stage-foot"><span>Teaching model: demand 60 units each period, target position 220, every new order takes 2 periods. Simplified on purpose; not the experiment's simulator.</span><span>Numbers below come from the experiment.</span></p>
+    </div>
+
+    <div class="sub-h rv"><span>Result</span><h3>Across 3,000 simulated problems, how the open order was read mattered more than anything else we changed.</h3></div>
+
+    <div class="fig rv" id="fig1">
+      <div class="fig-main">
+        <p class="fig-title">Score of five ways to read an open order, unreliable delivery</p>
+        <p class="fig-sub">Average benchmark score over 3,000 problems (1,000 demand patterns × 3 cost settings). Score is unitless: 1 is the most a clairvoyant planner could earn, 0 means no profit; losses count as 0.</p>
+        <div class="fig-plot" id="chart1"></div>
+        <details class="tv"><summary>Show the numbers as a table</summary><div class="tbl-wrap" id="table1"></div></details>
+        <p class="fig-src">Source: Round 4 rows, rerun byte-identical (exp1_policy_summary.csv, scenario “bench”). Evidence: <span class="ev conf">Confirmatory synthetic</span></p>
+      </div>
+      <dl class="read">
+        <div><dt>What it shows</dt><dd>The same formula, five readings of the same open order.</dd></div>
+        <div><dt>Why it matters</dt><dd>Keeping a lost order on the books starves the shelf: demand met falls to about a fifth.</dd></div>
+        <div><dt>What it means</dt><dd>A one-line change in interpretation recovered most of the gap. A truthful supplier answer added a little more; trusting a fallible one cost more than it gave.</dd></div>
+        <div><dt>Which decision changes</dt><dd>When an order is overdue, stop counting it as stock, or verify it, before the next order is sized.</dd></div>
+        <div class="limit"><dt>Limits</dt><dd>Simulated problems in the style of a published benchmark. Here a late order is at most one period late, so the overdue rule can never write off an order that later arrives. It is a perfect lost-order detector by construction.</dd></div>
+      </dl>
+    </div>
+
+    <div class="fig rv" id="fig2">
+      <div class="fig-main">
+        <p class="fig-title">How much each change moved the score, with 95% intervals</p>
+        <p class="fig-sub">Difference in average score, paired on the same problems. Bars show the 95% bootstrap interval, resampling the 1,000 demand patterns.</p>
+        <div class="fig-plot" id="chart2"></div>
+        <details class="tv"><summary>Show the numbers as a table</summary><div class="tbl-wrap" id="table2"></div></details>
+        <p class="fig-src">Source: exp1_hypotheses.csv (H1, H3, H4) and exp1_secondary_contrasts.csv. Evidence: <span class="ev conf">Confirmatory synthetic</span></p>
+      </div>
+      <dl class="read">
+        <div><dt>What it shows</dt><dd>Gains above zero, losses below. The first change is about thirty times larger than the next.</dd></div>
+        <div><dt>Why it matters</dt><dd>It separates a change of interpretation from extra information and from trust in a source.</dd></div>
+        <div><dt>What it means</dt><dd>A truthful answer added <span data-check="E1-06">+0.009</span>: real, but small. We could not show it is smaller than 0.01, so we do not call it worthless either.</dd></div>
+        <div><dt>Which decision changes</dt><dd>Only pay for supplier confirmations when the source is very reliable or the cost of a stockout is high.</dd></div>
+        <div class="limit"><dt>Limits</dt><dd>“Believed” means acted on as certain. A planner who weighs each answer by its reliability cannot lose on average; the loss comes from misjudging the source.</dd></div>
+      </dl>
+    </div>
+
+    <div class="sub-h rv"><span>Counterexample</span><h3>Overdue is not the same as lost.</h3></div>
+    <div class="two rv">
+      <p class="pull">A better rule is not always a better decision. If late stock eventually arrives, reordering creates duplicate stock.</p>
+      <div class="prose">
+        <p>We ran a second, separate set of <strong>1,200 problems</strong> where nothing is lost: 40% of orders take <strong>5 to 10 periods against a promised 2</strong>, so they arrive 3 to 8 periods overdue. Here the overdue rule writes off orders that are still coming, then orders again.</p>
+        <p>Whether that helps depends on what a missed sale costs compared with holding stock. Switch between the two sets of problems; they use different simulated histories, so compare within a chart, never across.</p>
+      </div>
+    </div>
+
+    <div class="fig rv" id="fig3">
+      <div class="fig-main">
+        <div class="fig-toolbar">
+          <p class="fig-title" id="fig3Title">Overdue rule versus keep counting, by cost setting</p>
+          <div class="seg" role="group" aria-label="Which delivery problems" id="fig3Seg">
+            <button type="button" data-v="C1" aria-pressed="false">Lost orders</button>
+            <button type="button" data-v="C2" aria-pressed="true">Severely late orders</button>
+          </div>
+        </div>
+        <p class="fig-sub" id="fig3Sub"></p>
+        <div class="fig-plot" id="chart3"></div>
+        <details class="tv"><summary>Show the numbers as a table</summary><div class="tbl-wrap" id="table3"></div></details>
+        <p class="fig-src" id="fig3Src"></p>
+      </div>
+      <dl class="read" id="fig3Read"></dl>
+    </div>
+
+    <div class="note rv" style="margin-top:clamp(40px,5vw,64px)">
+      <p><strong>What this experiment does not show.</strong> The problems are synthetic, built in the style of a published inventory benchmark (InventoryBench). No real company's orders were used, and no AI system was run. The one-period cut-off fits a supplier whose orders take at most three periods; it encodes knowledge of that supplier. In the severe-delay problems, a gentler policy that weights each order by its learned chance of arriving did slightly better on average (<span data-check="E1-15">+0.004</span>) but was best in only 8 of 24 tested settings, so it is not a safe default either.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 02 ONE PHONE CALL ================= -->
+<section class="chapter" id="call" aria-labelledby="callTitle">
+  <div class="wrap">
+    <header class="ch-head rv">
+      <p class="ch-no"><b>02</b> Experiment two</p>
+      <h2 id="callTitle">One phone call.</h2>
+      <p class="standfirst"><strong>The best route may depend on one answer.</strong> A fictional UAE importer has five containers at sea during a disruption in the Strait of Hormuz. Wait for the home port, or divert to Khor Fakkan? Some ship lines may refuse a diversion. Is it worth calling to ask?</p>
+    </header>
+
+    <div class="stage sea rv" id="sea">
+      <div class="stage-bar">
+        <div class="sea-controls">
+          <div class="ctl"><span id="seaAskL">Before you plan, do you ask?</span>
+            <div class="seg" role="group" aria-labelledby="seaAskL" data-k="ask">
+              <button type="button" data-v="none" aria-pressed="true">Plan without asking</button>
+              <button type="button" data-v="VSL-N1" aria-pressed="false">Ask ship line N1</button>
+              <button type="button" data-v="VSL-S1" aria-pressed="false">Ask S1</button>
+              <button type="button" data-v="VSL-S2" aria-pressed="false">Ask S2</button>
+            </div></div>
+          <div class="ctl"><span id="seaQL">Chance a ship line refuses</span>
+            <div class="seg" role="group" aria-labelledby="seaQL" data-k="q">
+              <button type="button" data-v="0.1" aria-pressed="false">10%</button>
+              <button type="button" data-v="0.3" aria-pressed="true">30%</button>
+              <button type="button" data-v="0.5" aria-pressed="false">50%</button>
+            </div></div>
+        </div>
+        <span class="ev conf">Modelled · Case B</span>
+      </div>
+      <div class="sea-body">
+        <div class="sea-scene" id="seaScene" role="img" aria-label="Illustrative sea chart of the strait with three ship lines and five containers"></div>
+        <aside class="sea-ledger" id="seaLedger" aria-live="polite"></aside>
+      </div>
+      <p class="stage-foot"><span>Chart is illustrative, not real geography or live shipping. Ship lines, containers and costs come from Project 04's fictional importer (Case B).</span><span>Values: Project 04 engine at commit dd92913, 10 × 2,000 fresh scoring draws.</span></p>
+    </div>
+
+    <div class="two rv" style="margin-top:clamp(48px,6vw,80px)">
+      <p class="pull">A phone call is useful only if the answer changes what you do, is trustworthy enough, and is worth the cost of asking.</p>
+      <div class="prose">
+        <p>Each value is the drop in <strong>modelled expected cost</strong> of one planning decision if the planner learns, before committing, whether one ship line will accept a diversion. It is gross of the cost of the call and of any delay.</p>
+        <p>The perfect answer is an upper bound. Real answers can be wrong. The second chart asks what happens when the planner <em>believes</em> a source more than it deserves.</p>
+      </div>
+    </div>
+
+    <div class="fig rv" id="fig4">
+      <div class="fig-main">
+        <div class="fig-toolbar">
+          <p class="fig-title">What a true answer is worth, by ship line and refusal rate</p>
+          <div class="seg" role="group" aria-label="Which modelled case" id="fig4Case">
+            <button type="button" data-v="A" aria-pressed="false">Case A</button>
+            <button type="button" data-v="B" aria-pressed="true">Case B</button>
+          </div>
+        </div>
+        <p class="fig-sub">Expected saving in AED from one true answer, before the cost of asking. Bars are 95% intervals for simulation noise only (10 batches).</p>
+        <div class="fig-plot" id="chart4"></div>
+        <details class="tv"><summary>Show the numbers as a table</summary><div class="tbl-wrap" id="table4"></div></details>
+        <p class="fig-src">Source: exp2_rows.csv, part “information”. Evidence: <span class="ev conf">Confirmatory in a limited sense</span> (fresh draws of one model)</p>
+      </div>
+      <dl class="read">
+        <div><dt>What it shows</dt><dd>Which question is worth asking. In Case B the answer from N1 is worth most at every refusal rate.</dd></div>
+        <div><dt>Why it matters</dt><dd>Knowing the general refusal rate was worth only about AED <span data-check="E2-05">786</span>; the specific answer from N1 about six times that.</dd></div>
+        <div><dt>What it means</dt><dd>Specific information about the item you are deciding on beats general statistics, in this model.</dd></div>
+        <div><dt>Which decision changes</dt><dd>Call when the expected saving exceeds the cost of asking and the risk of losing the slot while you wait.</dd></div>
+        <div class="limit"><dt>Limits</dt><dd>Costs, penalties and refusal behaviour are assumed, not measured. One fictional importer; intervals reflect simulation noise only, not real-world uncertainty.</dd></div>
+      </dl>
+    </div>
+
+    <div class="fig rv" id="fig5">
+      <div class="fig-main">
+        <div class="fig-toolbar">
+          <p class="fig-title">When a wrong answer is believed: value of asking N1</p>
+          <label class="call-cost">Cost of asking, AED <input type="number" id="callCost" min="0" max="5000" step="50" value="0" inputmode="numeric"></label>
+        </div>
+        <p class="fig-sub">Case B, 30% refusal. Rows: how reliable the planner believes the answer is. Columns: how reliable it really is. Each cell is the expected saving in AED, minus the cost of asking you enter. Select a cell for its interval.</p>
+        <div class="fig-plot" id="chart5"></div>
+        <p class="cell-read" id="cellRead" aria-live="polite"></p>
+        <details class="tv"><summary>Show the numbers as a table</summary><div class="tbl-wrap" id="table5"></div></details>
+        <p class="fig-src">Source: exp2_rows.csv, part “trust” (tested grid only; nothing between grid points is interpolated). Evidence: <span class="ev conf">Confirmatory in a limited sense</span></p>
+      </div>
+      <dl class="read">
+        <div><dt>What it shows</dt><dd>Gains on the diagonal, where belief matches reality. Losses where the planner trusts the answer more than it deserves.</dd></div>
+        <div><dt>Why it matters</dt><dd>Believing a 60%-reliable answer as 90% reliable costs about AED <span data-check="E2-03">2,940</span> more than not asking.</dd></div>
+        <div><dt>What it means</dt><dd>The loss comes from misjudging the source, not from information itself. A planner who weighs a source correctly cannot lose on average.</dd></div>
+        <div><dt>Which decision changes</dt><dd>Track how often each source is right, and act on its answers only as far as that record allows.</dd></div>
+        <div class="limit"><dt>Limits</dt><dd>Only the tested grid is shown. The point where trust stops paying ranged from <span data-check="E2-04">51% to 96%</span> across 18 settings, so there is no universal threshold.</dd></div>
+      </dl>
+    </div>
+
+    <div class="fig rv" id="fig6">
+      <div class="fig-main">
+        <p class="fig-title">How reliable must a believed answer be before it stops losing money?</p>
+        <p class="fig-sub">Break-even reliability for each of the 18 tested settings (2 cases × 3 refusal rates × 3 ship lines), read off the tested grid by straight-line interpolation.</p>
+        <div class="fig-plot" id="chart6"></div>
+        <details class="tv"><summary>Show the numbers as a table</summary><div class="tbl-wrap" id="table6"></div></details>
+        <p class="fig-src">Source: exp2_break_even.csv. Evidence: <span class="ev conf">Confirmatory in a limited sense</span></p>
+      </div>
+      <dl class="read">
+        <div><dt>What it shows</dt><dd>Each dot is one setting. They spread from about half to almost certain.</dd></div>
+        <div><dt>Why it matters</dt><dd>An earlier draft suggested “75% reliability is enough”. That was one cell; we withdrew it.</dd></div>
+        <div><dt>What it means</dt><dd>The bar a source must clear depends on the ship, the case and the refusal rate.</dd></div>
+        <div><dt>Which decision changes</dt><dd>Set reliability thresholds per decision, not one rule for every source.</dd></div>
+        <div class="limit"><dt>Limits</dt><dd>Waiting has a cost too. If the chance of losing the booking while you wait exceeds about <span data-check="E2-06b">16%</span> (Case B) or <span data-check="E2-06a">6%</span> (Case A), asking stops paying.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 03 FRAMEWORK ================= -->
+<section class="chapter" id="framework" aria-labelledby="fwTitle">
+  <div class="wrap">
+    <header class="ch-head rv">
+      <p class="ch-no"><b>03</b> The framework</p>
+      <h2 id="fwTitle">Six questions, not a magic score.</h2>
+      <p class="standfirst"><strong>What would change the answer?</strong> Ask it of each part of a decision in turn. It is a practical checklist built on Decision Quality, an established method from decision analysis (Spetzler, Winter and Meyer, 2016), not a new scientific model.</p>
+    </header>
+    <div class="fw rv" id="fw">
+      <div class="fw-list" role="tablist" aria-label="The six questions" id="fwTabs"></div>
+      <div class="fw-panel" id="fwPanel" role="tabpanel" tabindex="0"></div>
+    </div>
+    <div class="kau rv">
+      <p class="fig-title">Before any calculation: sort what you have into three kinds.</p>
+      <div class="kau-row">
+        <div class="kau-k"><b><i style="background:var(--cyan)"></i>Known</b><p>Confirmed by a source you trust. Stock counted on the shelf. A booking the ship line accepted.</p></div>
+        <div class="kau-a"><b><i class="dash"></i>Assumed</b><p>Treated as true without checking. An open order “on its way”. A 30% refusal rate.</p></div>
+        <div class="kau-u"><b><i style="background:var(--amber)"></i>Unknown</b><p>Missing, and it could change the answer. Is the overdue order late or lost? Will N1 accept?</p></div>
+      </div>
+      <p class="prose">The danger is the middle column. A model gives a guess and a fact the same weight. Moving one item from Assumed to Known is often cheaper than a better algorithm, and sometimes it is not worth the cost. That is the decision gap.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 04 SEVEN INVESTIGATIONS ================= -->
+<section class="chapter" id="projects" aria-labelledby="pjTitle">
+  <div class="wrap">
+    <header class="ch-head rv">
+      <p class="ch-no"><b>04</b> The Intelligent Chain</p>
+      <h2 id="pjTitle">Seven investigations. What was the real lever?</h2>
+      <p class="standfirst">Each earlier project looked like a question about a better method. Looked at again, each one turned on a different part of the decision. Select a project to see its lever, its evidence and its limits.</p>
+    </header>
+    <div class="net rv" id="net">
+      <div class="net-map" id="netMap"></div>
+      <article class="net-card" id="netCard" aria-live="polite"></article>
+    </div>
+    <p class="fig-src rv" style="margin-top:16px">Figures re-checked against each repository's committed outputs during this project's research audit. Commits are pinned; none of the seven projects was changed.</p>
+  </div>
+</section>
+
+<!-- ================= 05 DECISION ROOM ================= -->
+<section class="chapter" id="room" aria-labelledby="roomTitle">
+  <div class="wrap">
+    <header class="ch-head rv">
+      <p class="ch-no"><b>05</b> The Decision Room</p>
+      <h2 id="roomTitle">Make the call. Then find out what would have changed it.</h2>
+      <p class="standfirst">Choose a dilemma, decide, see what the formula recommends, open the information it ignored, and decide again. <strong>Your choices are not recorded and are not research data.</strong> The outcomes shown come from the simulations.</p>
+    </header>
+    <div class="room rv" id="roomApp"></div>
+  </div>
+</section>
+
+<!-- ================= 06 HUMANS AND MACHINES ================= -->
+<section class="chapter" id="together" aria-labelledby="togTitle">
+  <div class="wrap">
+    <header class="ch-head rv">
+      <p class="ch-no"><b>06</b> Human and machine</p>
+      <h2 id="togTitle">Not humans or machines. Who knows what, and who is accountable.</h2>
+      <p class="standfirst">The future isn't about choosing humans or machines. It's about knowing what each can contribute, and who remains accountable.</p>
+    </header>
+    <div class="lanes rv">
+      <div class="lane"><span class="lane-k">Algorithms</span><h3>Calculate and compare</h3><p>Apply the same rule to every item, every time. Search options no person could check by hand. Show the trade-off between service, stock and cost.</p></div>
+      <div class="lane"><span class="lane-k">Planners</span><h3>Bring context and own trade-offs</h3><p>Know that the supplier's yard flooded, that a promotion moved, that a customer will accept a substitute. Confirm assumptions. Decide which objective wins this week.</p></div>
+      <div class="lane"><span class="lane-k">Together</span><h3>Record, update, learn</h3><p>Log each exception and its reason. Feed confirmed facts back into the data. Check later whether overrides helped, and adjust.</p></div>
+    </div>
+
+    <div class="sub-h rv"><span>Published research</span><h3>What studies of real people found, kept apart from our simulations.</h3></div>
+    <div class="lit rv" id="lit"></div>
+
+    <div class="note info rv" style="margin-top:clamp(32px,4vw,48px)">
+      <p><strong>What this project does not show.</strong> Neither experiment includes a human participant. They test decision rules and information, not people. The published studies above involved real forecasters, managers or study participants; their findings are theirs, and we do not claim our simulations confirm them. A planned third experiment on human forecasting adjustments is deferred: its data could not be obtained and checked.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 07 EVIDENCE TEASER ================= -->
+<section class="chapter evidence-teaser" id="evidence" aria-labelledby="evTitle">
+  <div class="wrap">
+    <header class="ch-head rv">
+      <p class="ch-no"><b>07</b> Evidence</p>
+      <h2 id="evTitle">How we know, and how sure we are.</h2>
+      <p class="standfirst">Every number on this page is traceable to a file, a script and a check. The Evidence Room shows the methods, the claim register, the corrections and the sources, in plain language first.</p>
+    </header>
+    <div class="ev-stats rv" id="evStats"></div>
+    <div class="ev-legend rv">
+      <p class="fig-title">Six evidence labels, used everywhere</p>
+      <ul>
+        <li><span class="ev pub">Published</span> Taken directly from another author's work. Not our result.</li>
+        <li><span class="ev rep">Reproduced</span> We reran the same data or code and got the same number.</li>
+        <li><span class="ev conf">Confirmatory synthetic</span> A new simulated test, designed and frozen before results were seen.</li>
+        <li><span class="ev expl">Exploratory</span> Found by looking at data that had already been seen, or split after the fact.</li>
+        <li><span class="ev illus">Illustrative</span> A teaching example. Not a result.</li>
+        <li><span class="ev blocked">Blocked</span> Planned, but the data could not be obtained and checked.</li>
+      </ul>
+    </div>
+    <div class="paths rv" style="margin-top:32px">
+      <a class="btn primary" href="evidence.html">Open the Evidence Room</a>
+      <a class="btn ghost" href="downloads/the-decision-gap-toolkit.xlsx" download>Download the Excel toolkit</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-grid">
+    <div>
+      <h2>The Decision Gap</h2>
+      <p>Project 08 of The Intelligent Chain, an independent supply chain portfolio by Akash Gajjar. Akash directed it, chose its questions and approved each stage. AI tools (ChatGPT and Claude) did much of the research, coding, writing and testing under his direction, and every number is checked against its source files.</p>
+      <p>Simulated experiments and published research. Not a client project, not advice, and not a deployed system.</p>
+    </div>
+    <div>
+      <h2>Go further</h2>
+      <ul>
+        <li><a href="evidence.html">Evidence Room</a></li>
+        <li><a href="evidence.html#methods">Methods</a></li>
+        <li><a href="evidence.html#sources">Sources</a></li>
+        <li><a href="evidence.html#glossary">Glossary</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>The Intelligent Chain</h2>
+      <ul>
+        <li><a href="https://github.com/akashgajjar07-hue" rel="noopener">All projects on GitHub</a></li>
+        <li><a href="#projects">The seven earlier investigations</a></li>
+      </ul>
+    </div>
+  </div>
+</footer>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>

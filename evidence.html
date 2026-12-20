@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Evidence Room · The Decision Gap · Project 08</title>
+<meta name="description" content="Methods, claim register, corrections, sources, glossary and downloads for Project 08 — The Decision Gap.">
+<meta name="theme-color" content="#F5F7FA">
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+</head>
+<body class="day">
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar solid day-bar" id="bar">
+  <a class="mark" href="index.html"><i aria-hidden="true"></i>The Decision Gap <small>Evidence Room</small></a>
+  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="siteNav">Menu</button>
+  <nav id="siteNav" aria-label="Evidence sections">
+    <ul>
+      <li><a href="#methods">Methods</a></li>
+      <li><a href="#claims">Claims</a></li>
+      <li><a href="#corrections">Corrections</a></li>
+      <li><a href="#sources">Sources</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+      <li><a href="#downloads">Downloads</a></li>
+      <li><a href="index.html">Back to the story</a></li>
+    </ul>
+  </nav>
+  <span class="progress" id="progress" aria-hidden="true"></span>
+</header>
+
+<main id="main">
+<section class="er-hero">
+  <div class="wrap">
+    <p class="eyebrow"><b>Evidence Room</b> Project 08 · The Decision Gap</p>
+    <h1>How we tested it, and how sure we are.</h1>
+    <p class="er-lede">Plain language first, technical detail one click away. Every number on the story page comes from the files listed here, and every number has a label that says what kind of evidence it is.</p>
+    <div class="er-summary">
+      <div><b>What is new here</b><p>Two simulated experiments: The Order That Never Came and One Phone Call. Designed, frozen, run, then rerun and re-analysed separately.</p></div>
+      <div><b>What is reused</b><p>Published research, a published inventory benchmark reproduced from its authors' files, and seven earlier projects re-checked against their committed outputs.</p></div>
+      <div><b>What is not here</b><p>No human participants, no real company data, no live AI system. A third experiment on human forecasters is deferred: its data could not be obtained and checked.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="er" id="methods" aria-labelledby="mTitle">
+  <div class="wrap">
+    <h2 id="mTitle">Methods</h2>
+
+    <article class="method">
+      <h3>Experiment 1 · The Order That Never Came</h3>
+      <div class="m-grid">
+        <div class="m-plain">
+          <p class="m-k">In plain language</p>
+          <p>We built thousands of small inventory problems in the style of InventoryBench, a published benchmark for ordering decisions. Each problem has a demand history, a supplier that promises delivery in 2 periods, and a profit and holding cost. A standard order-up-to formula decides how much to order each period.</p>
+          <p>We then changed one thing at a time: how the formula reads an overdue order, how much demand history it uses, whether a supplier tells it the truth, and whether it projects stock forward. We scored every version on exactly the same problems.</p>
+          <p>The design, the hypotheses and the analysis were written down and frozen before any new problem was generated.</p>
+        </div>
+        <details class="m-tech"><summary>Technical detail</summary>
+          <ul>
+            <li>9,000 main problems: 1,000 demand paths × 3 delivery patterns (on time, 4-period delivery, unreliable) × 3 profit-to-holding ratios (1:1, 4:1, 19:1). Seed 20261220. The unreliable subset has 3,000 problems.</li>
+            <li>Unreliable delivery: lead time 1, 2 or 3 periods, or never, against a promise of 2. An order more than one period overdue can therefore only be lost: the overdue rule is a perfect lost-order detector by construction. Measured: zero orders written off that later arrived.</li>
+            <li>Robustness set: 400 paths × 8 delivery scenarios × 3 ratios (seed 20261221), including severe delay: 40% of orders take 5 to 10 periods against a promised 2 (3 to 8 overdue), none lost.</li>
+            <li>Score = reward ÷ (unit profit × total demand), floored at 0. It is unitless; 1 would need perfect foresight. We report the unfloored score beside it wherever losses occur.</li>
+            <li>Uncertainty: paired differences on the same problems; 95% bootstrap intervals with 4,000 draws, resampling the demand path (the cluster that is shared across settings); Holm adjustment across the seven pre-stated hypotheses.</li>
+            <li>Protocol frozen 2026-12-20 11:25:55 UTC (SHA-256 c68878e5…). It precedes the new synthetic generation, but was not registered with an outside body.</li>
+            <li>Checks: rerun byte-for-byte identical (16 of 16 rebuildable outputs); a separate C program matched 90,000 confirmatory and 57,600 robustness results with zero differences; a separately written re-analysis with a different seed agreed with all seven hypotheses to the third decimal.</li>
+          </ul>
+        </details>
+      </div>
+    </article>
+
+    <article class="method">
+      <h3>Experiment 2 · One Phone Call</h3>
+      <div class="m-grid">
+        <div class="m-plain">
+          <p class="m-k">In plain language</p>
+          <p>We reused the planning engine from Project 04, Against the Current: a fictional UAE importer with five containers at sea during a disruption. For each container the planner can wait or divert, and can fly some stock in. Ship lines may refuse a diversion.</p>
+          <p>We compared the modelled expected cost of the best plan made without asking with the best plan made after learning one ship line's answer. The difference is the value of that answer. Then we let the answer be wrong some of the time, and let the planner believe it more or less than it deserves.</p>
+        </div>
+        <details class="m-tech"><summary>Technical detail</summary>
+          <ul>
+            <li>Engine: against-the-current at commit dd92913, unmodified. The solver is replaced by an exhaustive search over every allowed route pattern and an air-freight grid, which covers every option for these small cases.</li>
+            <li>Plans are chosen on 4,000 training draws and scored on 10 fresh batches of 2,000 draws. Intervals are ±t(9) × standard error over the batches: simulation noise only, not model error.</li>
+            <li>Value of information compares expected cost before and after the answer, with the best feasible action in each case. Unreliable answers are modelled as evidence with a stated reliability; “believed” means the planner acts as if the stated reliability were true.</li>
+            <li>Two cases (A, B), refusal rates 5% to 70%; the trust grid uses 10%, 30% and 50%, believed and true reliability 50% to 100%. Break-even reliabilities are read off this grid by straight-line interpolation.</li>
+            <li>Gross values: the cost of making the call and any delay are not subtracted. A separate check gives the chance of losing the booking while waiting above which asking stops paying.</li>
+          </ul>
+        </details>
+      </div>
+    </article>
+
+    <article class="method">
+      <h3>The published benchmark, reproduced</h3>
+      <div class="m-grid">
+        <div class="m-plain">
+          <p class="m-k">In plain language</p>
+          <p>InventoryBench scores ordering policies, including AI agents, on 1,320 problems. We rebuilt all ten of its published scores from the authors' stored orders, then measured two things the headline table does not show: an accounting choice that alone moves the formula's score from 0.44 to 0.52, and the fact that the unreliable-delivery problems of each kind share a single delivery sequence.</p>
+          <p>We do not rank our rules against AI agents on all 1,320 problems: the published comparisons use different scoring set-ups. The table keeps only like-for-like cells.</p>
+        </div>
+        <div class="tbl-wrap"><table class="data" id="benchTable"></table></div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="er" id="claims" aria-labelledby="cTitle">
+  <div class="wrap">
+    <h2 id="cTitle">Claim register</h2>
+    <p class="er-intro">Every claim we considered publishing: its value, uncertainty, source file, commit, data rights, how it was checked, and its status. Claims marked “caution” or “blocked” are not used on the story page. Select a row for the full qualification.</p>
+    <div class="filters" role="group" aria-label="Filter claims by evidence label" id="claimFilters"></div>
+    <div id="claimList" class="claims"></div>
+  </div>
+</section>
+
+<section class="er" id="corrections" aria-labelledby="corTitle">
+  <div class="wrap">
+    <h2 id="corTitle">Corrections</h2>
+    <p class="er-intro">What changed after review, and why. Two earlier claims are withdrawn outright: “asking the supplier adds nothing” and “75% reliability is enough”. The severe-delay finding replaced two earlier wordings that were each wrong in a different way.</p>
+    <div class="tbl-wrap"><table class="data" id="corTable"></table></div>
+    <h3 class="er-h3">Fixed while building this site</h3>
+    <ul class="er-list">
+      <li>The research copy of the One Phone Call scenario catalog rounded a true reliability of 75% to 80%, which duplicated 108 rows. The site and its download rebuild the catalog from the original rows at two decimals.</li>
+      <li>The approved numbers file no longer carries its draft label; no value changed.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="er" id="sources" aria-labelledby="sTitle">
+  <div class="wrap">
+    <h2 id="sTitle">Sources</h2>
+    <p class="er-intro">Fifty sources from the literature review, each with how much of it we could actually read. Where only the abstract was available, what we take from it is limited to what the abstract says.</p>
+    <label class="search">Search sources <input type="search" id="srcSearch" placeholder="author, title or topic"></label>
+    <div class="tbl-wrap"><table class="data" id="srcTable"></table></div>
+  </div>
+</section>
+
+<section class="er" id="glossary" aria-labelledby="gTitle">
+  <div class="wrap">
+    <h2 id="gTitle">Glossary</h2>
+    <dl class="gloss">
+      <div><dt>Inventory position</dt><dd>Stock on the shelf, plus orders on their way, minus stock already promised to customers. Ordering formulas compare it with a target.</dd></div>
+      <div><dt>Order-up-to formula</dt><dd>A rule that orders whatever brings the inventory position back up to a target level. Common, simple, and only as good as the position it is given.</dd></div>
+      <div><dt>Open purchase order</dt><dd>An order placed with a supplier that has not yet been received or closed. Systems usually count it as stock on its way.</dd></div>
+      <div><dt>Overdue rule</dt><dd>Our name for “stop counting an order once it is one period past its promised date”. A change of interpretation, not of method.</dd></div>
+      <div><dt>Lead time</dt><dd>How long an order takes to arrive. Here a supplier promises 2 periods; the simulation decides what actually happens.</dd></div>
+      <div><dt>Score (benchmark score)</dt><dd>Profit earned divided by the profit a planner with perfect foresight could earn on the same demand, with losses counted as zero. Unitless, between 0 and 1. Not a percentage of profit.</dd></div>
+      <div><dt>Profit to holding cost ratio</dt><dd>How much a sale earns compared with what it costs to hold one unit for a period. At 19 : 1 a missed sale is expensive; at 1 : 1 extra stock hurts as much as a missed sale.</dd></div>
+      <div><dt>Demand met (fill)</dt><dd>The share of customer demand served from stock. Here, the average of each problem's share.</dd></div>
+      <div><dt>Paired comparison</dt><dd>Two policies scored on exactly the same problems, so the difference is not blurred by different luck.</dd></div>
+      <div><dt>95% interval</dt><dd>A range that would contain the true average difference in about 95 of 100 repeats of the experiment. Here it describes simulation uncertainty, not how a real company would fare.</dd></div>
+      <div><dt>Bootstrap</dt><dd>Estimating uncertainty by recomputing a result many times on resampled data. We resample whole demand paths because each path is reused across settings.</dd></div>
+      <div><dt>Equivalence test</dt><dd>A test of whether an effect is small enough to ignore, here smaller than 0.01 score points. Failing it does not prove the effect is large.</dd></div>
+      <div><dt>Value of information</dt><dd>How much expected cost falls if you learn a fact before deciding. It is zero if the answer would not change what you do.</dd></div>
+      <div><dt>Expected cost</dt><dd>The average cost over many simulated futures. A modelled quantity, not a cash saving.</dd></div>
+      <div><dt>Reliability of a source</dt><dd>How often its answers are right. “Believed reliability” is what the planner assumes; “true reliability” is what the simulation uses.</dd></div>
+      <div><dt>Break-even reliability</dt><dd>The true reliability below which acting on a believed answer costs more than not asking.</dd></div>
+      <div><dt>Confirmatory and exploratory</dt><dd>Confirmatory tests were stated before the data were made. Exploratory findings were spotted afterwards; they suggest, they do not confirm.</dd></div>
+      <div><dt>Decision Quality</dt><dd>A method from decision analysis that judges a decision by its frame, alternatives, information, values, reasoning and commitment, rather than by its outcome alone.</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="er" id="downloads" aria-labelledby="dTitle">
+  <div class="wrap">
+    <h2 id="dTitle">Downloads and reproducibility</h2>
+    <div class="dl-grid">
+      <a class="dl" href="downloads/the-decision-gap-toolkit.xlsx" download><b>Excel decision toolkit</b><span>Formula-driven workbook: decision record, open orders, value of asking, reliability tipping point. No macros.</span></a>
+      <a class="dl" href="downloads/approved_numbers.csv" download><b>Approved numbers</b><span>Every figure the story page may show, with uncertainty and evidence label.</span></a>
+      <a class="dl" href="downloads/claim_register.csv" download><b>Claim register</b><span>38 claims with source file, commit, data rights and status.</span></a>
+      <a class="dl" href="downloads/correction_log.csv" download><b>Correction log</b><span>What changed after review, and why.</span></a>
+      <a class="dl" href="downloads/decision_room_catalog_exp1.csv" download><b>Decision Room catalog: orders</b><span>27 tested states behind the order dilemmas.</span></a>
+      <a class="dl" href="downloads/decision_room_catalog_exp2.csv" download><b>Decision Room catalog: phone call</b><span>756 tested states, rebuilt at two decimals.</span></a>
+      <a class="dl" href="downloads/source_ledger.csv" download><b>Source ledger</b><span>50 sources with access status.</span></a>
+      <a class="dl" href="downloads/evidence_package.tar.gz" download><b>Full evidence package</b><span>Protocol, restored source, validation scripts, checksums, rerun logs and literature review (163 KB).</span></a>
+    </div>
+    <div class="repro">
+      <h3 class="er-h3">Rebuild the evidence</h3>
+      <p>About six minutes on three cores (Linux, Python 3.13). Full instructions and checksums are in <code>RUN.md</code> inside the evidence package. The key commands:</p>
+<pre><code>git clone https://github.com/TianyiPeng/InventoryBench
+git -C InventoryBench checkout 62b1f1162f19a41d428d47c6cd4ca431f098f6f3
+pip install numpy==2.5.3 scipy==1.18.1 pandas==3.0.5 pyarrow==26.0.1 duckdb==2.0.1 pyyaml
+bash round4_source/run_all.sh repos InventoryBench out</code></pre>
+      <p>Then compare <code>out/</code> with <code>rerun_outputs/rerun_manifest.csv</code>. The website rebuilds its own data with <code>npm run data</code> and checks every displayed number with <code>npm test</code>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="er" id="credits" aria-labelledby="crTitle">
+  <div class="wrap">
+    <h2 id="crTitle">Credits, AI assistance and licences</h2>
+    <div class="credits">
+      <div>
+        <h3 class="er-h3">Who did what</h3>
+        <p>Akash Gajjar directed the project: he chose the questions, set the standards, reviewed the research with ChatGPT and approved each stage. AI tools (ChatGPT and Claude) carried out much of the literature search, simulation code, re-analysis, writing, website code and testing under that direction. Every displayed number is checked against its source files by script.</p>
+        <p>The scenes and figures are original and made in code. No stock images, no copied artwork and no supplied reference image appear on the site.</p>
+      </div>
+      <div>
+        <h3 class="er-h3">Licences</h3>
+        <ul class="er-list">
+          <li>Site code: MIT.</li>
+          <li>three.js r170 (MIT), Vite (MIT), TypeScript (Apache-2.0).</li>
+          <li>Space Grotesk and Inter fonts: SIL Open Font License, self-hosted via Fontsource.</li>
+          <li>InventoryBench code: MIT. Its H&amp;M-derived demand rows are not redistributed; only scores are.</li>
+          <li>Project 02 Kaggle data: not redistributed; only scores are.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot day-foot">
+  <div class="wrap"><p>Project 08 — The Decision Gap · The Intelligent Chain · Akash Gajjar. Simulated experiments and published research; not advice and not a deployed system. <a href="index.html">Back to the story</a></p></div>
+</footer>
+<script type="module" src="/src/evidence.ts"></script>
+</body>
+</html>
