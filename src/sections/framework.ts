@@ -1,6 +1,7 @@
 // Chapter 03 (six lenses), chapter 04 (seven-project network) and chapter 06 (published studies).
 import { $, $$, svg, text, h } from '../lib/dom';
 import { LENSES, PROJECTS, STUDIES } from '../data/content';
+import { buildNetwork } from './network-view';
 
 const PNAME = Object.fromEntries(PROJECTS.map(p => [p.id, p.title]));
 
@@ -55,57 +56,8 @@ let selectProject: (id: string) => void = () => {};
 
 export function initNetwork() {
   const map = $('#netMap'), card = $('#netCard');
-  if (!map) return;
-  const W = 640, H = 600, cx = W / 2, cy = H / 2;
-  const s = svg('svg', { viewBox: `0 0 ${W} ${H}`, class: 'net-svg', role: 'group', 'aria-label': 'The seven investigations around the six questions' }, map);
-  const defs = svg('defs', {}, s);
-  const rg = svg('radialGradient', { id: 'netCore' }, defs);
-  svg('stop', { offset: 0, 'stop-color': '#FFB347', 'stop-opacity': .5 }, rg); svg('stop', { offset: 1, 'stop-color': '#FFB347', 'stop-opacity': 0 }, rg);
-  for (const r of [90, 170, 250]) svg('circle', { cx, cy, r, fill: 'none', stroke: 'rgba(109,227,249,.08)', 'stroke-dasharray': r === 170 ? '2 6' : '' }, s);
-  svg('circle', { cx, cy, r: 70, fill: 'url(#netCore)' }, s);
-  svg('circle', { cx, cy, r: 9, fill: '#FFB347' }, s);
-  text(s, cx, cy + 30, 'the decision', { fill: '#FFB347', 'font-size': 13, 'text-anchor': 'middle' });
-  // lenses on the inner ring
-  const lensPos: Record<string, [number, number]> = {};
-  LENSES.forEach((l, i) => {
-    const a = -Math.PI / 2 + (i / LENSES.length) * Math.PI * 2 + Math.PI / 6;
-    const x = cx + Math.cos(a) * 118, y = cy + Math.sin(a) * 118; lensPos[l.id] = [x, y];
-    svg('circle', { cx: x, cy: y, r: 5, fill: '#0c1633', stroke: '#6DE3F9', 'stroke-width': 1.5, class: 'lens-dot', 'data-l': l.id }, s);
-    const t = text(s, x, y + (Math.sin(a) > 0 ? 22 : -12), l.name.replace(' and accountability', '').replace(' and constraints', ''), { fill: '#A9B6CC', 'font-size': 12, 'text-anchor': 'middle', class: 'lens-t', 'data-l': l.id });
-  });
-  const edges = svg('g', {}, s);
-  const nodes: SVGGElement[] = [];
-  PROJECTS.forEach((p, i) => {
-    const a = -Math.PI / 2 + (i / PROJECTS.length) * Math.PI * 2;
-    const x = cx + Math.cos(a) * 250, y = cy + Math.sin(a) * 250;
-    for (const l of p.lever) { const [lx, ly] = lensPos[l]; svg('path', { d: `M${x},${y} Q${(x + lx) / 2 + (cx - x) * .15},${(y + ly) / 2 + (cy - y) * .15} ${lx},${ly}`, fill: 'none', stroke: '#6DE3F9', 'stroke-opacity': .12, 'stroke-width': 1, 'data-p': p.id, class: 'edge' }, edges); }
-    const g = svg('g', { class: 'pnode', transform: `translate(${x},${y})`, role: 'button', tabindex: 0, 'aria-label': `${p.id} ${p.title}`, 'aria-pressed': 'false', 'data-p': p.id }, s) as SVGGElement;
-    svg('circle', { r: 34, class: 'halo' }, g);
-    svg('circle', { r: 26, class: 'disc' }, g);
-    svg('path', { d: ICONS[p.icon], class: 'ico' }, g);
-    text(g, 0, 50, p.id, { class: 'pid', 'text-anchor': 'middle' });
-    text(g, 0, 68, SHORT[p.id] || p.title, { class: 'pname', 'text-anchor': 'middle', 'aria-hidden': 'true' });
-    g.addEventListener('click', () => selectProject(p.id));
-    g.addEventListener('keydown', (e: Event) => { const k = (e as KeyboardEvent).key; if (k === 'Enter' || k === ' ') { e.preventDefault(); selectProject(p.id); } });
-    nodes.push(g);
-  });
-  selectProject = (id: string) => {
-    const p = PROJECTS.find(x => x.id === id)!;
-    nodes.forEach(n => n.setAttribute('aria-pressed', String(n.dataset.p === id)));
-    $$('path.edge', s).forEach(e => e.classList.toggle('on', e.getAttribute('data-p') === id));
-    $$('.lens-t, .lens-dot', s).forEach(e => e.classList.toggle('on', p.lever.includes(e.getAttribute('data-l')!)));
-    card.innerHTML = `
-      <p class="nc-k">${p.id} · ${p.lever.map(l => LENSES.find(x => x.id === l)!.name).join(' · ')}</p>
-      <h3>${p.title}</h3>
-      <p class="nc-problem">${p.problem}</p>
-      <p>${p.insight}</p>
-      <p class="nc-fig"${p.figureCheck ? ` data-check-claim="${p.figureCheck}"` : ''}>${p.figure}</p>
-      <p><span class="ev ${p.evClass}">${p.evidence}</span> <span class="nc-commit">commit ${p.commit}</span></p>
-      <p class="nc-limit"><b>Limit.</b> ${p.limit}</p>
-      <p class="nc-q">${p.question}</p>
-      <p class="nc-links"><a href="${p.live}" rel="noopener">Open the project</a><a href="${p.repo}" rel="noopener">Code on GitHub</a></p>`;
-  };
-  selectProject('04');
+  if (!map || !card) return;
+  selectProject = buildNetwork(map, card, SHORT);
 }
 
 export function initLit() {

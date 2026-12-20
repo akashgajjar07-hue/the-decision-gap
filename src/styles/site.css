@@ -152,3 +152,13 @@ table.data tr:last-child td { border-bottom: 0; }
 .read-more { margin-top: 10px; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--muted); font-size: 14px; }
 .read-more:hover { color: var(--titanium); border-color: var(--line-2); }
 @media print { .read .extra { display: grid; } .read-more { display: none; } }
+
+/* ---------- shared light analytical surface (redesign) ---------- */
+.surface-light { background: var(--porcelain); color: var(--ink); border-radius: 20px; box-shadow: 0 40px 90px -50px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .06); }
+.surface-light :where(p, li, dd, small, figcaption) { color: var(--ink-2); }
+.surface-light :where(h3, h4, b, strong, dt) { color: var(--ink); }
+.surface-light a { color: var(--cobalt-ink); }
+.surface-light .eyebrow-ink { font: 600 12px/1.2 var(--text); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.surface-light .big { font-family: var(--display); font-weight: 500; letter-spacing: -.02em; color: var(--ink); line-height: 1; }
+.illus-tag { display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--text); letter-spacing: .06em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; background: rgba(255, 179, 71, .14); color: var(--amber); border: 1px solid rgba(255, 179, 71, .35); }
+.surface-light .illus-tag { background: rgba(138, 80, 0, .08); color: var(--amber-ink); border-color: rgba(138, 80, 0, .3); }

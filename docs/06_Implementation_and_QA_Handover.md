@@ -92,6 +92,30 @@ The corrected claim register, approved numbers and correction log are built from
 - Credits now name the artwork's origin: original AI-generated art, OpenAI ChatGPT Image Generation, 20 December 2026; both characters are fictional.
 - Research files, claim register, Excel toolkit, source code and evidence documents are unchanged by this pass.
 
+## 7a. Visual storytelling redesign and The Two Minds hero (Dec 20 night)
+
+Two owner briefs: the visual storytelling and explainability redesign, and the new hero direction "The Two Minds". No research, method or approved number changed.
+
+**What changed, section by section**
+- Hero: two procedural particle heads (copper human, faceted blue machine) built from one signed-distance head in a Web Worker; GPU particle shaders, bloom, cursor attraction/repulsion, click pulses, opening assembly, packets across the gap. The amber node in the gap is the open order (illustrative 20 + 200 = 220, order 0); Investigate sends packets through both minds; Confirmed lost / arriving / unknown update the scene and the readout (lost: order 200; arriving: a reorder would give 420 against 220). Adaptive quality tiers, off-screen and hidden-tab pause, reduced-motion still, poster fallback rendered from the scene. The old "undefined" caption came from the old hero binding its lens handler to every `.seg` button on the page; that code is gone and every hero rule is scoped to `#top`. The ATLAS character plates are retired to `assets_archive/` (not served).
+- Warehouse: isometric scene (racks, cartons, empty slots, dock, road, truck); solid = on the shelf, dashed = counted as on order, amber = overdue, struck-out tray = removed from the plan's count (not destroyed, not a financial write-off). Lost truck goes dark; late truck arrives in period 7. Period summary separates opening, arrivals, sold, closing, then position before ordering and the order.
+- Results: pictogram lead (22.4% → 64.2% of demand served, +41.8 percentage points, labelled as not a relative rise or profit); five-policy score bars with the reference line at 1 and unfloored values in the table; diverging score-change chart with a 3.3× zoom panel, 95% whiskers and a named comparator on every row (+0.009 at three decimals); cost-setting chart with Harms / Unclear / Helps badges computed from the intervals.
+- Lost versus late: two scenes driven by the teaching model, then the severe-delay trade-off (57% → 71% demand met; 0.28 → 0.80 periods of stock) with a plain explanation of profit-to-holding-cost ratios.
+- Maritime: illustrated terminals, ships, strait closure, routes and air freight ("Illustrative geography, not to scale"); selectable ship lines; the headline card AED 84,985 without asking, about AED 79,905 implied with a true N1 answer (derived), AED 5,080 gross value, with the Case B / 30% / simulated / before-cost-of-asking labels. Re-planned routes after an answer are not in the outputs, so none are drawn.
+- Carrier value: three-bar default (N1 5,080, S2 1,659, S1 1,200), then the line chart with tested points and intervals. Reliability: a teaching tool (believed, actual, cost of asking, visible arithmetic; default 2,940 extra cost) before the full heatmap with a shape-and-pattern legend. Break-even: 51% to 96% across 18 settings first; the withdrawn 75% generalisation appears only as a correction note.
+- Decision Room: three illustrated environments, five-step rail, evidence cards, "Hypothetical" and "Simulation result" tags, nothing stored.
+- Seven projects: seven isometric scenes in a honeycomb; the card shows problem, finding, framework questions, limits and links, with the note that the projects do not independently validate the framework. An author note that showed in project 02's limits was reworded.
+
+**Rounding note.** `evidence.json` stores one decimal, so S1 at Case B 30% is 1200.5 (source 1200.49). Displays round exact .5 ties to even so the page shows the registered 1,200. A later rebuild could keep two decimals.
+
+**Tests.** Vitest 60/60, including 15 numbers rendered at runtime and captured by the browser QA. Browser QA 55 checks (widths 320–1920 on both pages, console, WebGL hero and its states, the "undefined" regression, every redesigned interaction, keyboard and focus rings, reduced motion, axe WCAG A/AA, links, LCP, CLS, print).
+
+**Comprehension review**
+- A visitor with no supply chain background: the hero names the question and puts the unknown order between the two minds; one click shows what changes. Each experiment now opens with a scene and one sentence (the shelf is empty but the plan counts 220 as coming), then a single big result (22 of 100 versus 64 of 100 customers served; AED 5,080 for one answer). Weak spots: the page is long; the warehouse and maritime scenes are dense on phones, where the numbered keys carry the labels.
+- A supply chain hiring manager: inventory position, write-off rule, service versus stock trade-off and value of information are shown with comparators, sample sizes, 95% intervals and sources one tap away; simulated versus observed is labelled throughout; limits are kept next to each result. Remaining questions they may ask: why Case A and B differ (one line now), and how the 40 demand patterns were built (Evidence Room).
+
+**Not tested.** Real Safari, iPhone, real GPUs and screen readers. Headless frame times are CPU only.
+
 ## 8. Before publishing (needs Akash)
 
 1. Look through the preview and approve it, or send changes.

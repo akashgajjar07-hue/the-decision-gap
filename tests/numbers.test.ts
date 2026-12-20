@@ -1,10 +1,10 @@
 // Every number typed into the page text is checked against the evidence file built from the
 // approved CSVs. If a source file changes, these tests fail until the copy is updated.
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import ev from '../src/data/evidence.json';
 import { PROJECTS } from '../src/data/content';
-import { simulate, TEACH } from '../src/sections/exp1';
+import { simulate, TEACH } from '../src/sections/warehouse';
 
 const E = ev as any;
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -37,12 +37,21 @@ const expected: Record<string, string> = {
 describe('numbers typed in the page match the evidence', () => {
   const found = [...html.matchAll(/data-check="([^"]+)">([^<]+)</g)];
   it('every data-check span is known', () => {
-    expect(found.length).toBeGreaterThan(10);
+    expect(found.length).toBeGreaterThan(5); // the rest are rendered at runtime and checked in qa/run-qa.mjs
     for (const [, key] of found) expect(Object.keys(expected)).toContain(key);
   });
   for (const [, key, txt] of found) {
     it(`${key} = ${txt}`, () => expect(minus(txt.trim())).toBe(minus(expected[key])));
   }
+});
+
+describe('numbers rendered at runtime match the evidence (captured by qa/run-qa.mjs)', () => {
+  const f = new URL('../qa/out/runtime-checks.json', import.meta.url);
+  const spans: [string, string][] = existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : [];
+  it.skipIf(!spans.length)('every runtime data-check key is known', () => {
+    for (const [key] of spans) expect(Object.keys(expected)).toContain(key);
+  });
+  for (const [key, txt] of spans) it(`runtime ${key} = ${txt}`, () => expect(minus(txt.trim())).toBe(minus(expected[key])));
 });
 
 describe('evidence file agrees with the approved register', () => {

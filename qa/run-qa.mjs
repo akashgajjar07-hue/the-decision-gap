@@ -45,24 +45,23 @@ for (const url of ['', 'evidence.html']) {
   await p.goto(BASE, { waitUntil: 'networkidle' }); await p.waitForTimeout(5000);
   const on = await p.evaluate(() => document.querySelector('.hero')?.classList.contains('gl-on') && !!window.__dg?.ready);
   check('hero: WebGL scene starts and replaces the poster', !!on);
-  const platesOk = await p.waitForFunction(() => window.__dg?.plates?.analyst && window.__dg?.plates?.robot, null, { timeout: 30000 }).then(() => true, () => false);
-  check('hero: both ATLAS character plates load and replace the coded figures', platesOk);
   // labels follow 3D points while the scene moves, so pause motion first (as a reader would to click a moving label)
   await p.click('#pause'); await p.waitForTimeout(300);
   check('hero: "Pause motion" stops the scene', await p.evaluate(() => document.querySelector('#pause').getAttribute('aria-pressed') === 'true'));
-  await p.click('.pin[data-p="lead"]'); await p.waitForTimeout(200);
-  check('hero: a decision point on the table switches the lens', await p.evaluate(() => document.querySelector('.seg [data-l="assumed"]').getAttribute('aria-pressed') === 'true' && /lead time/i.test(document.querySelector('#cap').textContent)));
-  await p.click('#replay'); await p.waitForTimeout(250);
-  check('hero: Replay restarts the timeline from day 1', await p.evaluate(() => +document.querySelector('#dayOut').textContent <= 2));
-  await p.click('#pause'); await p.click('#pause'); await p.waitForTimeout(200);
-  await p.click('#tGap'); await p.waitForTimeout(400);
+  await p.click('#tGap'); await p.waitForTimeout(500);
   const open = await p.evaluate(() => !document.querySelector('#panel').hidden && document.activeElement.closest('#panel') !== null);
-  check('hero: open-order panel opens with focus inside', open);
-  await p.click('#panel [data-s="lost"]');
-  const txt = await p.textContent('#out');
-  check('hero: "It is lost" gives the 200-unit top-up', /200/.test(txt), txt.trim().slice(0, 80));
+  check('hero: investigating the open order opens the answers with focus inside', open);
+  await p.click('#panel [data-s="lost"]'); await p.waitForTimeout(200);
+  const lost = await p.textContent('#out');
+  check('hero: "Confirmed lost" gives a 200-unit order to reach 220', /200/.test(lost) && /220/.test(lost), lost.trim().slice(0, 90));
+  await p.click('#panel [data-s="arrived"]'); await p.waitForTimeout(200);
+  const arr = await p.textContent('#out');
+  check('hero: "Confirmed arriving" shows 420 against 220 if reordered', /420/.test(arr) && /220/.test(arr), arr.trim().slice(0, 90));
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
-  check('hero: Escape closes the panel and returns focus', await p.evaluate(() => document.querySelector('#panel').hidden && document.activeElement?.id === 'tGap'));
+  check('hero: Escape closes the answers and returns focus', await p.evaluate(() => document.querySelector('#panel').hidden && document.activeElement?.id === 'tGap'));
+  // the old hero bound its lens handler to every .seg button on the page and printed "undefined"
+  for (const sel of ['#fig3Seg button', '#wh .seg button', '#seaPlan button', '#callCharts .seg button']) { const b = p.locator(sel).first(); if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); } }
+  check('hero: no "undefined" text after using toggles elsewhere', await p.evaluate(() => !/undefined/.test(document.querySelector('#top').innerText) && !/\bundefined\b/.test(document.querySelector('main').innerText)));
   await p.click('.read-more'); await p.waitForTimeout(100);
   check('chart notes: "More about this chart" opens the full note', await p.evaluate(() => { const b = document.querySelector('.read-more'); return b.getAttribute('aria-expanded') === 'true' && document.getElementById(b.getAttribute('aria-controls')).classList.contains('open'); }));
   check('hero: no console errors', p.errors.length === 0, p.errors.slice(0, 3).join(' | '));
@@ -91,8 +90,8 @@ for (const url of ['', 'evidence.html']) {
   const led = await p.textContent('#whLedger');
   check('warehouse: late + write-off shows duplicate stock at period 7', /duplicate stock/.test(led) && /300/.test(led), led.replace(/\s+/g, ' ').slice(0, 120));
   // sea
-  await p.click('#sea [data-k="ask"] [data-v="VSL-N1"]');
-  const sea = await p.textContent('#seaLedger');
+  await p.click('#seaPlan [data-v="VSL-N1"]');
+  const sea = await p.textContent('#seaApp');
   check('sea: asking N1 at 30% shows AED 5,080', sea.includes('AED 5,080'), sea.replace(/\s+/g, ' ').slice(0, 100));
   // heatmap pick + cost
   await p.fill('#callCost', '1000');
@@ -108,6 +107,11 @@ for (const url of ['', 'evidence.html']) {
   check('Decision Room: full path reaches "What changed" with catalog values', room.includes('0.507') && room.includes('0.515'), room.replace(/\s+/g, ' ').slice(0, 120));
   const stored = await p.evaluate(() => localStorage.length + sessionStorage.length + document.cookie.length);
   check('Decision Room: nothing stored (localStorage, sessionStorage, cookies)', stored === 0);
+  // every number rendered at runtime with a data-check key: saved for tests/numbers.test.ts to compare with the evidence
+  await p.goto(BASE + '?poster', { waitUntil: 'networkidle' });
+  const spans = await p.$$eval('[data-check]', els => els.map(e => [e.getAttribute('data-check'), e.textContent.trim()]));
+  writeFileSync(OUT + 'runtime-checks.json', JSON.stringify(spans, null, 1));
+  check('numbers: runtime data-check spans captured for the number test', spans.length >= 10, `${spans.length} spans`);
   // seven projects
   await p.click('#netMap .pnode[data-p="06"]');
   check('network: selecting 06 shows Before It Spoils with its commit', (await p.textContent('#netCard')).includes('b9dc47b'));
@@ -122,7 +126,7 @@ for (const url of ['', 'evidence.html']) {
   const seen = new Set(); let noRing = [];
   for (let i = 0; i < 140; i++) {
     await p.keyboard.press('Tab');
-    const info = await p.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return null; const cs = getComputedStyle(a); let ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2) || cs.boxShadow !== 'none'; if (!ring && a instanceof SVGElement) ring = [a, ...a.querySelectorAll('*')].some(n => { const c = getComputedStyle(n); return c.stroke === 'rgb(109, 227, 249)' && parseFloat(c.strokeWidth) >= 2; }); return { id: a.id || a.className?.baseVal || a.className || a.tagName, ring, text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 30) }; });
+    const info = await p.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return null; const cs = getComputedStyle(a); let ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2) || cs.boxShadow !== 'none'; if (!ring && a instanceof SVGElement) ring = [a, ...a.querySelectorAll('*')].some(n => { const c = getComputedStyle(n); return ['rgb(109, 227, 249)', 'rgb(35, 71, 196)'].includes(c.stroke) && parseFloat(c.strokeWidth) >= 2; /* cyan on dark, cobalt ink on light chart surfaces */ }); return { id: a.id || a.className?.baseVal || a.className || a.tagName, ring, text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 30) }; });
     if (!info) continue; seen.add(info.text); if (!info.ring) noRing.push(info.text || info.id);
   }
   check('keyboard: 140 tab stops reached without a trap', seen.size > 40, `${seen.size} distinct stops`);

@@ -1,0 +1,323 @@
+/* Decision Room (redesign): illustrated scene + step panel + five-card decision rail.
+   Everything is scoped under #roomApp; old rules in sections.css are overridden here. */
+#roomApp { border: 1px solid var(--line); border-radius: 22px; overflow: clip; background: linear-gradient(180deg, #0b1534, #060b1c 70%); }
+#roomApp .tag-you { margin-left: 6px; }
+
+/* ---------- dilemma tabs ---------- */
+#roomApp .rm-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 14px; border-bottom: 1px solid var(--line); background: rgba(4, 7, 15, .35); }
+#roomApp .rm-tabs button { display: flex; align-items: center; gap: 14px; min-height: 76px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(12, 22, 51, .6); color: var(--muted); text-align: left; transition: background-color .2s var(--ease-out), border-color .2s, color .2s; }
+#roomApp .rm-tabs button:hover { border-color: var(--titanium); color: var(--titanium); }
+#roomApp .rm-tabs .ic { flex: none; color: var(--cyan); display: grid; place-items: center; width: 64px; height: 44px; border-radius: 10px; background: rgba(4, 7, 15, .5); }
+#roomApp .rm-tabs .ic svg { width: 54px; height: 34px; }
+#roomApp .rm-tabs .tx { display: grid; gap: 2px; }
+#roomApp .rm-tabs small { font-size: 12.5px; color: var(--faint); }
+#roomApp .rm-tabs b { font-family: var(--display); font-weight: 500; font-size: 19px; line-height: 1.15; color: inherit; }
+#roomApp .rm-tabs button[aria-selected="true"] { background: var(--porcelain); border-color: var(--porcelain); color: var(--ink); box-shadow: inset 0 -4px 0 var(--amber); }
+#roomApp .rm-tabs button[aria-selected="true"] small { color: var(--ink-2); }
+#roomApp .rm-tabs button[aria-selected="true"] .ic { background: #0E1A44; }
+
+/* ---------- scene + panel ---------- */
+#roomApp .rm-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+#roomApp .rm-scene { margin: 0; padding: 18px 18px 20px; display: grid; gap: 12px; align-content: start; border-right: 1px solid var(--line);
+  background: radial-gradient(90% 60% at 50% 40%, rgba(74, 115, 240, .16), transparent 70%), linear-gradient(180deg, #081130, #050a1a); }
+#roomApp .rm-scene-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+#roomApp .rm-scene-top p { font-size: 15.5px; color: var(--titanium); line-height: 1.4; }
+#roomApp .rm-scene-top p b { color: var(--amber); font-weight: 600; }
+#roomApp .rm-svgbox { border-radius: 16px; overflow: hidden; background: #050b1e; box-shadow: inset 0 0 0 1px rgba(143, 180, 255, .12); }
+#roomApp .rm-svgbox svg { width: 100%; height: auto; }
+
+/* scene labels (SVG) */
+#roomApp .rm-svg text { font-family: var(--text); }
+#roomApp .rm-lab .lm { font-weight: 600; fill: var(--titanium); }
+#roomApp .rm-lab .ls { fill: var(--muted); }
+#roomApp .rm-lab .lead { stroke: var(--muted); stroke-opacity: .55; stroke-width: 1.2; fill: none; }
+#roomApp .rm-lab .dot { fill: var(--titanium); }
+#roomApp .t-known.rm-lab .lm, #roomApp .t-known .dot { fill: var(--cyan); }
+#roomApp .t-amber.rm-lab .lm, #roomApp .t-amber .dot { fill: var(--amber); }
+#roomApp .t-harm.rm-lab .lm, #roomApp .t-harm .dot { fill: var(--coral); }
+#roomApp .t-action.rm-lab .lm, #roomApp .t-action .dot { fill: #9DB4FF; }
+#roomApp .rm-pin circle { fill: #04070F; stroke-width: 2.5; stroke: var(--titanium); }
+#roomApp .rm-pin text { fill: var(--titanium); font-weight: 700; }
+#roomApp .rm-pin.t-known circle { stroke: var(--cyan); } #roomApp .rm-pin.t-known text { fill: var(--cyan); }
+#roomApp .rm-pin.t-amber circle { stroke: var(--amber); } #roomApp .rm-pin.t-amber text { fill: var(--amber); }
+#roomApp .rm-pin.t-harm circle { stroke: var(--coral); } #roomApp .rm-pin.t-harm text { fill: var(--coral); }
+#roomApp .rm-pin.t-action circle { stroke: #9DB4FF; } #roomApp .rm-pin.t-action text { fill: #9DB4FF; }
+#roomApp .rm-beacon circle { fill: #04070F; stroke-width: 2.5; }
+#roomApp .rm-beacon.t-amber circle { stroke: var(--amber); } #roomApp .rm-beacon.t-amber text { fill: var(--amber); }
+#roomApp .rm-beacon.t-harm circle { stroke: var(--coral); } #roomApp .rm-beacon.t-harm text { fill: var(--coral); }
+#roomApp .rm-call path { fill: none; stroke: #9DB4FF; stroke-width: 2.5; stroke-dasharray: 7 5; }
+#roomApp .rm-call circle { fill: #18297a; stroke: #9DB4FF; stroke-width: 2; }
+#roomApp .rm-call text { fill: #fff; }
+#roomApp .rm-route path { fill: none; stroke-width: 3; stroke-dasharray: 8 6; stroke-linecap: round; }
+#roomApp .rm-route.wait path { stroke: var(--muted); stroke-opacity: .7; }
+#roomApp .rm-route.divert path { stroke: var(--cyan); stroke-opacity: .85; }
+#roomApp .rm-enter { animation: rmIn .6s var(--ease-out) both; transform-box: fill-box; }
+@keyframes rmIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+/* scene key (legend; numbered on narrow screens) */
+#roomApp .rm-key { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 18px; font-size: 13.5px; color: var(--muted); line-height: 1.35; }
+#roomApp .rm-key li { display: flex; gap: 8px; align-items: baseline; }
+#roomApp .rm-key .n { flex: none; width: 10px; height: 10px; border-radius: 50%; background: currentColor; font-size: 0; transform: translateY(1px); }
+#roomApp .rm-key.numbered .n { width: 22px; height: 22px; font-size: 12.5px; font-weight: 700; display: grid; place-items: center; background: #04070F; border: 2px solid currentColor; transform: none; }
+#roomApp .rm-key li.t-known .n { color: var(--cyan); } #roomApp .rm-key li.t-amber .n { color: var(--amber); }
+#roomApp .rm-key li.t-harm .n { color: var(--coral); } #roomApp .rm-key li.t-action .n { color: #9DB4FF; } #roomApp .rm-key li.t-plain .n { color: var(--titanium); }
+
+/* simulation result chip on the scene */
+#roomApp .rm-chip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(109, 227, 249, .45); background: rgba(109, 227, 249, .07); font-size: 14.5px; color: var(--titanium); }
+#roomApp .rm-chip[hidden] { display: none; }
+#roomApp .rm-chip .ln { font-family: var(--display); font-size: 17px; }
+#roomApp .rm-chip small { color: var(--muted); font-size: 13px; }
+#roomApp .rm-simtag { display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--text); letter-spacing: .06em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; background: rgba(109, 227, 249, .14); color: var(--cyan); border: 1px solid rgba(109, 227, 249, .45); white-space: nowrap; }
+#roomApp .rm-simtag::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: currentColor; }
+
+/* ---------- instruments (bright analytical surfaces) ---------- */
+#roomApp .rm-instr > div { background: var(--porcelain); color: var(--ink); border-radius: 14px; padding: 14px 16px 12px; display: grid; gap: 10px; }
+#roomApp .rm-instr-h { font: 600 14px/1.3 var(--text); color: var(--ink); display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+#roomApp .rm-instr-h small { font-weight: 400; font-size: 13px; color: var(--ink-2); }
+#roomApp .rm-instr .rm-fine { color: var(--ink-2); }
+#roomApp .rm-fine { font-size: 13px; line-height: 1.45; color: var(--muted); }
+#roomApp .amber-t { color: var(--amber-ink); }
+/* timeline */
+#roomApp .rm-tl-track { position: relative; height: 26px; margin: 26px 10px 16px; }
+#roomApp .rm-tl-track::before { content: ""; position: absolute; left: 0; right: 0; top: 12px; height: 2px; background: var(--ink-2); }
+#roomApp .rm-tl-track .tick { position: absolute; top: 7px; width: 2px; height: 12px; margin-left: -1px; background: var(--ink-2); }
+#roomApp .rm-tl-track .tick em { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font: 500 12px/1 var(--text); color: var(--ink-2); font-style: normal; }
+#roomApp .rm-tl-track .over { position: absolute; top: 4px; height: 18px; border-radius: 4px; background: repeating-linear-gradient(135deg, rgba(138, 80, 0, .28) 0 5px, rgba(138, 80, 0, .1) 5px 10px); border: 1.5px solid var(--amber-ink); }
+#roomApp .rm-tl-track .rule { position: absolute; top: -4px; height: 24px; border-left: 2.5px dashed var(--cobalt-ink); }
+#roomApp .rm-tl-track .mk { position: absolute; top: -26px; transform: translateX(-50%); font: 600 12px/1 var(--text); padding: 4px 7px; border-radius: 999px; white-space: nowrap; }
+#roomApp .rm-tl-track .mk.due { background: #DDE3EE; color: var(--ink); }
+#roomApp .rm-tl-track .mk.now { background: var(--amber-ink); color: #fff; }
+#roomApp .rm-tl-bands { position: relative; height: 12px; margin: 0 10px; border-radius: 6px; background: #E6EAF2; }
+#roomApp .rm-tl-bands .band { position: absolute; top: 0; bottom: 0; border-radius: 6px; }
+#roomApp .band.known, #roomApp .sw.known { background: var(--teal-ink); }
+#roomApp .band.never, #roomApp .sw.never { background: repeating-linear-gradient(135deg, var(--coral-ink) 0 3px, transparent 3px 7px); border: 1.5px dashed var(--coral-ink); }
+#roomApp .band.amber, #roomApp .sw.amber { background: repeating-linear-gradient(135deg, var(--amber-ink) 0 4px, rgba(138, 80, 0, .35) 4px 8px); }
+#roomApp .band.unknown, #roomApp .sw.unknown { background: transparent; border: 1.5px dashed #9AA6BC; }
+#roomApp .rm-tl-cap { font-size: 13px; color: var(--ink); line-height: 1.6; }
+#roomApp .rm-tl-cap .sw { margin: 0 6px 0 0; } #roomApp .rm-tl-cap .sw + .sw, #roomApp .rm-tl-cap .sw:not(:first-child) { margin-left: 8px; }
+#roomApp .sw { display: inline-block; width: 22px; height: 10px; border-radius: 4px; vertical-align: middle; }
+/* carrier confirmation */
+#roomApp .rm-conf .ph { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--cobalt); color: #fff; font-size: 14px; }
+#roomApp .rm-conf.off .ph { background: #9AA6BC; }
+#roomApp .rm-conf-a { font-size: 14.5px; color: var(--ink); }
+#roomApp .rm-rel, #roomApp .rm-gauges .g { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.4em; gap: 10px; align-items: center; font-size: 13.5px; color: var(--ink-2); }
+#roomApp .rm-rel em, #roomApp .rm-gauges em { font: 500 17px/1 var(--display); color: var(--ink); text-align: right; font-style: normal; }
+#roomApp .rbar { position: relative; display: block; height: 14px; border-radius: 4px; background: #E3E8F1; overflow: hidden; }
+#roomApp .rbar > b { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: var(--teal-ink); }
+#roomApp .rbar.believed { background: transparent; border: 1.5px dashed var(--cobalt-ink); }
+#roomApp .rbar.believed > b { background: rgba(35, 71, 196, .22); }
+#roomApp .rbar.unk > b { background: repeating-linear-gradient(135deg, #C9D1DF 0 4px, transparent 4px 8px); }
+#roomApp .rbar.inv > b { background: #4B5A7C; }
+#roomApp .rbar.harm > b { background: var(--coral-ink); }
+#roomApp .rm-gap { font-size: 13px; color: var(--amber-ink); font-weight: 600; }
+#roomApp .rm-conf.off .rm-rel { opacity: .55; }
+/* service / stock gauges */
+#roomApp .rm-gauges .g { padding: 8px 10px; border-radius: 10px; border: 1.5px solid transparent; }
+#roomApp .rm-gauges .g p { display: grid; gap: 2px; }
+#roomApp .rm-gauges .g small { justify-self: start; font: 600 12px/1 var(--text); letter-spacing: .05em; text-transform: uppercase; color: var(--cobalt-ink); }
+#roomApp .rm-gauges .g.goal { border-color: var(--cobalt-ink); background: #fff; }
+#roomApp .rm-gauges .rm-simtag { background: rgba(11, 110, 128, .1); color: var(--teal-ink); border-color: rgba(11, 110, 128, .4); }
+
+/* ---------- the step panel ---------- */
+#roomApp .rm-stage { padding: clamp(20px, 2.6vw, 32px); display: grid; gap: 14px; align-content: start; min-height: 0; }
+#roomApp .rm-stepno { font-size: 13px; color: var(--amber); font-weight: 600; letter-spacing: .02em; }
+#roomApp .room-title { font-size: clamp(26px, 2.4vw, 34px); }
+#roomApp .rm-sub { color: var(--muted); font-size: 15.5px; max-width: 60ch; }
+#roomApp .rm-sub b { color: var(--titanium); font-weight: 500; }
+#roomApp .room-ask { font-size: 14px; color: var(--amber); margin-top: 4px; font-weight: 500; }
+#roomApp .rm-opts { display: grid; gap: 8px; }
+#roomApp .rm-opts button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 54px; padding: 10px 16px; border-radius: 14px; border: 1px solid var(--line-2); background: rgba(4, 7, 15, .45); text-align: left; font-size: 15.5px; line-height: 1.3; }
+#roomApp .rm-opts button:hover { border-color: var(--titanium); }
+#roomApp .rm-opts .rd { flex: none; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; }
+#roomApp .rm-opts .ol { display: grid; gap: 4px; }
+#roomApp .rm-opts small { font-size: 12px; color: var(--cyan); }
+#roomApp .rm-opts small.m { color: #9DB4FF; }
+#roomApp .rm-opts button[aria-pressed="true"] { background: var(--porcelain); color: var(--ink); border-color: var(--porcelain); box-shadow: 0 0 0 3px rgba(49, 93, 232, .55); }
+#roomApp .rm-opts button[aria-pressed="true"] .rd { border-color: var(--cobalt); background: radial-gradient(circle, var(--cobalt) 0 45%, transparent 50%); }
+#roomApp .rm-opts button[aria-pressed="true"] small { color: var(--teal-ink); }
+#roomApp .rm-opts button[aria-pressed="true"] small.m { color: var(--cobalt-ink); }
+#roomApp .room-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
+#roomApp .room-nav .btn[disabled] { opacity: .45; cursor: not-allowed; }
+#roomApp .rm-hint { font-size: 13px; color: var(--muted); }
+#roomApp .room-yours { font-size: 15px; color: var(--titanium); }
+#roomApp .room-yours b { font-weight: 600; }
+#roomApp .illus-tag { white-space: nowrap; }
+
+/* formula card */
+#roomApp .rm-model { display: grid; gap: 12px; padding: 18px; border-radius: 16px; border: 1px solid rgba(157, 180, 255, .45); background: linear-gradient(180deg, rgba(49, 93, 232, .16), rgba(49, 93, 232, .04)); max-width: none; }
+#roomApp .rm-model > span { font-size: 12.5px; color: #9DB4FF; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+#roomApp .rm-model > b { font-family: var(--display); font-size: 28px; font-weight: 500; }
+#roomApp .rm-model > p { color: var(--muted); font-size: 15px; }
+#roomApp .rm-sum { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+#roomApp .rm-sum i { align-self: center; font-style: normal; font: 500 20px/1 var(--display); color: var(--muted); }
+#roomApp .rm-sum .t { display: grid; gap: 2px; padding: 8px 12px; border-radius: 10px; font-size: 12.5px; color: var(--muted); min-width: 0; }
+#roomApp .rm-sum .t b { font: 500 22px/1.1 var(--display); color: var(--titanium); }
+#roomApp .rm-sum .known { border: 2px solid var(--cyan); background: rgba(109, 227, 249, .1); }
+#roomApp .rm-sum .known b { color: var(--cyan); }
+#roomApp .rm-sum .amber { border: 2px dashed var(--amber); }
+#roomApp .rm-sum .amber b { color: var(--amber); }
+#roomApp .rm-sum .target { border: 1px solid var(--line-2); }
+#roomApp .rm-sum .action { background: var(--cobalt); color: #E6ECFF; }
+#roomApp .rm-sum .action b { color: #fff; }
+#roomApp .rm-big { display: grid; gap: 4px; }
+#roomApp .rm-big span { font-size: 13px; color: var(--muted); }
+#roomApp .rm-big b { font: 500 clamp(30px, 3vw, 40px)/1 var(--display); color: var(--titanium); letter-spacing: -.02em; }
+#roomApp .rm-big small { font-size: 13px; color: var(--muted); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* evidence cards */
+#roomApp .rm-ecards { display: grid; gap: 10px; }
+#roomApp .rm-ecard { border-radius: 14px; border: 1px solid var(--line-2); background: rgba(12, 22, 51, .7); transition: border-color .2s; }
+#roomApp .rm-ecard.open { border-color: rgba(255, 179, 71, .6); background: rgba(12, 22, 51, .95); }
+#roomApp .rm-ecard .rc-h { min-height: 56px; padding: 10px 14px; gap: 12px; justify-content: flex-start; color: var(--titanium); }
+#roomApp .rm-ecard .rc-h::after { content: none; }
+#roomApp .rm-ecard .ei { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 179, 71, .14); color: var(--amber); font-size: 16px; }
+#roomApp .rm-ecard .et { flex: 1; font-size: 15.5px; font-weight: 500; }
+#roomApp .rm-ecard .es { flex: none; font-size: 12.5px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--amber); color: var(--amber); }
+#roomApp .rm-ecard.open .es { background: var(--amber); color: var(--ink); }
+#roomApp .rm-ecard .rc-b { padding: 0 14px 14px; gap: 10px; }
+#roomApp .rm-ecard .rc-t { display: grid; gap: 8px; font-size: 14.5px; color: var(--titanium); }
+#roomApp .rm-ecard .rc-t b { font-weight: 600; }
+#roomApp .rc-seg { display: flex; flex-wrap: wrap; }
+#roomApp .rc-seg button { flex: 1 1 auto; }
+#roomApp .rm-val { display: grid; gap: 2px; }
+#roomApp .rm-val b { font: 500 28px/1.1 var(--display); }
+#roomApp .rm-val.pos b { color: var(--cyan); }
+#roomApp .rm-val.neg b { color: var(--coral); }
+#roomApp .rm-val small { font-size: 13px; color: var(--muted); }
+#roomApp .rm-scale { display: grid; gap: 6px; }
+#roomApp .rm-scale p { display: grid; grid-template-columns: minmax(0, 10em) minmax(0, 1fr) 2.6em; gap: 10px; align-items: center; font-size: 13px; color: var(--muted); }
+#roomApp .rm-scale .rbar { background: rgba(227, 235, 244, .1); }
+#roomApp .rm-scale .rbar > b { background: var(--cyan); min-width: 4px; }
+#roomApp .rm-scale .rbar.harm > b { background: var(--coral); }
+#roomApp .rm-scale em { font: 500 16px/1 var(--display); color: var(--titanium); text-align: right; font-style: normal; }
+#roomApp .rm-strip, #roomApp .rm-ci { position: relative; height: 58px; margin: 4px 12px 0; }
+#roomApp .rm-strip .axis, #roomApp .rm-ci .axis { position: absolute; left: 0; right: 0; top: 14px; height: 2px; background: rgba(227, 235, 244, .3); }
+#roomApp .rm-strip .dot { position: absolute; top: 9px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: rgba(169, 182, 204, .55); border: 1px solid #04070F; }
+#roomApp .rm-strip .dot.this { width: 16px; height: 16px; top: 7px; margin-left: -8px; background: var(--amber); z-index: 1; }
+#roomApp .rm-strip em, #roomApp .rm-ci em { position: absolute; top: 24px; transform: translateX(-50%); font-size: 12px; font-style: normal; color: var(--muted); }
+#roomApp .rm-strip em[style="left:0"] { transform: none; }
+#roomApp .rm-strip em[style="left:100%"] { transform: translateX(-100%); }
+#roomApp .rm-strip b { position: absolute; top: 40px; transform: translateX(-50%); font-size: 12.5px; color: var(--amber); font-weight: 600; white-space: nowrap; }
+#roomApp .rm-ci .zero { position: absolute; top: 2px; height: 26px; border-left: 2px dashed var(--muted); }
+#roomApp .rm-ci .ci { position: absolute; top: 12px; height: 6px; border-radius: 3px; background: rgba(255, 179, 71, .45); border-left: 2px solid var(--amber); border-right: 2px solid var(--amber); }
+#roomApp .rm-ci .pt { position: absolute; top: 8px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--amber); }
+#roomApp .rm-ci em.r { transform: none; margin-left: 6px; top: 6px; color: var(--amber); }
+
+/* outcome card (light surface) */
+#roomApp .rm-out { padding: 18px; display: grid; gap: 12px; }
+#roomApp .rm-out-h { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--ink-2); }
+#roomApp .rm-out .rm-simtag, #roomApp .rm-cards .rm-simtag { background: rgba(11, 110, 128, .1); color: var(--teal-ink); border-color: rgba(11, 110, 128, .4); }
+#roomApp .rm-res { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+#roomApp .rm-res li { padding: 10px 12px; border-radius: 12px; border: 1px solid #DCE2EC; background: rgba(255, 255, 255, .6); display: grid; gap: 6px; }
+#roomApp .rm-res li.final { border: 2px solid var(--cobalt-ink); background: #fff; }
+#roomApp .rm-res-name { font-size: 14.5px; font-weight: 600; color: var(--ink); }
+#roomApp .rm-metric { display: grid; grid-template-columns: minmax(0, 7.5em) minmax(0, 1fr) 6.4em; gap: 10px; align-items: center; font-size: 13px; color: var(--ink-2); }
+#roomApp .rm-metric em { font: 500 16px/1 var(--display); color: var(--ink); font-style: normal; text-align: right; white-space: nowrap; }
+#roomApp .rm-metric em small { font: 400 12px var(--text); color: var(--ink-2); }
+#roomApp .rm-metric.score { grid-template-columns: minmax(0, 1fr) auto; }
+#roomApp .rm-res.call .rm-metric { grid-template-columns: minmax(0, 8.5em) minmax(0, 1fr) 7.6em; }
+#roomApp .rm-res.call .rm-metric.score { grid-template-columns: minmax(0, 1fr) auto; }
+#roomApp .dv { position: relative; display: block; height: 18px; border-radius: 4px; background: #EDF0F6; }
+#roomApp .dv .zero { position: absolute; left: 50%; top: -3px; bottom: -3px; border-left: 2px solid var(--ink-2); }
+#roomApp .dv b { position: absolute; top: 3px; height: 12px; border-radius: 3px; }
+#roomApp .dv b.pos { background: var(--teal-ink); }
+#roomApp .dv b.neg { background: var(--coral-ink); }
+#roomApp .dv .ci { position: absolute; top: 8px; height: 2px; background: var(--ink); }
+#roomApp .dv .ci::before, #roomApp .dv .ci::after { content: ""; position: absolute; top: -4px; height: 10px; border-left: 2px solid var(--ink); }
+#roomApp .dv .ci::before { left: 0; } #roomApp .dv .ci::after { right: 0; }
+#roomApp .rm-out .tag-you { border-color: var(--teal-ink); color: var(--teal-ink); font-size: 12px; }
+#roomApp .rm-out .tag-you.final { border-color: var(--cobalt-ink); color: #fff; background: var(--cobalt-ink); }
+#roomApp .rm-out .room-best { font-size: 15px; color: var(--ink); }
+#roomApp .rm-out .room-best b { color: var(--teal-ink); font-weight: 600; }
+#roomApp .rm-out .rm-unc { font-size: 14px; color: var(--ink); }
+#roomApp .rm-out .room-src { font-size: 13px; color: var(--ink-2); }
+#roomApp .rm-out .ev { color: var(--teal-ink); border-color: rgba(11, 110, 128, .4); }
+#roomApp .rm-out .rm-fine { color: var(--ink-2); }
+#roomApp .rm-out details.tv > summary { color: var(--ink-2); }
+#roomApp .rm-out details.tv > summary::before { border-color: #B8C1D3; }
+#roomApp .rm-out .tbl-wrap { border-color: #DCE2EC; background: #fff; }
+#roomApp .rm-out table.data th, #roomApp .rm-out table.data td { border-bottom-color: #E3E8F1; color: var(--ink); }
+#roomApp .rm-out table.data thead th { background: #EEF1F6; color: var(--ink-2); }
+#roomApp .rm-out tr.mine2 { background: rgba(35, 71, 196, .08); }
+#roomApp .room-lesson { margin-top: 4px; max-width: 40ch; }
+
+/* ---------- the five-card rail ---------- */
+#roomApp .rm-rail { padding: 18px; border-top: 1px solid var(--line); background: rgba(4, 7, 15, .35); display: grid; gap: 12px; }
+#roomApp .rm-rail-h { font-size: 19px; font-weight: 500; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+#roomApp .rm-rail-h small { font-family: var(--text); font-size: 13px; color: var(--muted); font-weight: 400; }
+#roomApp .rm-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: none; }
+#roomApp .rm-cards li { display: grid; }
+#roomApp .rm-cards li > button, #roomApp .rm-cards li > div { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 8px 10px; align-content: start; padding: 12px; border-radius: 14px; text-align: left; border: 1.5px dashed var(--line-2); background: transparent; color: var(--muted); min-height: 128px; width: 100%; font-size: 13.5px; }
+#roomApp .rm-cards .no { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; font: 600 13px/1 var(--text); }
+#roomApp .rm-cards .lb { align-self: center; font-weight: 600; font-size: 14px; }
+#roomApp .rm-cards .ct { grid-column: 1 / -1; display: grid; gap: 5px; align-content: start; line-height: 1.35; }
+#roomApp .rm-cards .ct em { font-style: normal; color: var(--faint); }
+#roomApp .rm-cards .ct b { font-weight: 600; }
+#roomApp .rm-cards .ct small { font-size: 12.5px; }
+#roomApp .rm-cards .ct ul { margin: 0; padding-left: 16px; display: grid; gap: 3px; }
+#roomApp .rm-cards .ct .illus-tag, #roomApp .rm-cards .ct .rm-simtag { justify-self: start; }
+#roomApp .rm-cards li.filled > * { border: 1.5px solid var(--porcelain); background: var(--porcelain); color: var(--ink); }
+#roomApp .rm-cards li.filled .ct small, #roomApp .rm-cards li.filled .ct li { color: var(--ink-2); }
+#roomApp .rm-cards li.filled .illus-tag { background: rgba(138, 80, 0, .08); color: var(--amber-ink); border-color: rgba(138, 80, 0, .3); }
+#roomApp .rm-cards li.filled .no { background: var(--ink); color: #fff; border-color: var(--ink); }
+#roomApp .rm-cards li.now > * { border: 2px solid var(--cobalt-hi); box-shadow: 0 0 0 4px rgba(74, 115, 240, .25); }
+#roomApp .rm-cards li.now:not(.filled) > * { color: var(--titanium); background: rgba(49, 93, 232, .12); }
+#roomApp .rm-cards li.future > * { opacity: .7; }
+#roomApp .rm-cards li > button { cursor: pointer; transition: transform .15s var(--ease-out), box-shadow .2s; }
+#roomApp .rm-cards li > button:hover { box-shadow: 0 0 0 3px rgba(227, 235, 244, .35); }
+#roomApp .rm-cards li:nth-child(5).filled > * { border-color: var(--teal-ink); box-shadow: inset 0 0 0 1px var(--teal-ink); }
+
+#roomApp .room-note { padding: 12px 18px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+
+/* ---------- responsive ---------- */
+@media (max-width: 1100px) {
+  #roomApp .rm-tabs .ic { display: none; }
+  #roomApp .rm-grid { grid-template-columns: 1fr; }
+  #roomApp .rm-scene { border-right: 0; border-bottom: 1px solid var(--line); }
+  #roomApp .rm-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  #roomApp .rm-tabs { grid-template-columns: 1fr; padding: 10px; gap: 8px; }
+  #roomApp .rm-tabs button { min-height: 60px; padding: 8px 12px; }
+  #roomApp .rm-tabs .ic { display: grid; width: 52px; height: 36px; } #roomApp .rm-tabs .ic svg { width: 44px; height: 28px; }
+  #roomApp .rm-tabs b { font-size: 17px; }
+  #roomApp .rm-scene { padding: 12px; }
+  #roomApp .rm-key { grid-template-columns: 1fr; }
+  #roomApp .rm-cards { grid-template-columns: 1fr; gap: 8px; }
+  #roomApp .rm-cards li > button, #roomApp .rm-cards li > div { min-height: 0; grid-template-columns: auto minmax(0, 7.5em) minmax(0, 1fr); grid-template-rows: auto; align-items: start; }
+  #roomApp .rm-cards .ct { grid-column: auto; }
+  #roomApp .rm-stage { padding: 18px 14px; }
+  #roomApp .rm-rail { padding: 14px 12px; }
+  #roomApp .rm-rel, #roomApp .rm-gauges .g { grid-template-columns: minmax(0, 1fr) 3.2em; }
+  #roomApp .rm-rel .rbar, #roomApp .rm-gauges .g .rbar { grid-column: 1 / -1; grid-row: 2; }
+  #roomApp .rm-scale p { grid-template-columns: minmax(0, 1fr) 2.6em; }
+  #roomApp .rm-scale p .rbar { grid-column: 1 / -1; grid-row: 2; }
+  #roomApp .rm-metric { grid-template-columns: minmax(0, 1fr) auto; }
+  #roomApp .rm-metric .rbar, #roomApp .rm-metric .dv { grid-column: 1 / -1; grid-row: 2; }
+  #roomApp .rm-res.call .rm-metric { grid-template-columns: minmax(0, 1fr) auto; }
+  #roomApp .rm-out { padding: 14px 12px; }
+  #roomApp .rm-sum .t b { font-size: 19px; }
+}
+@media (max-width: 420px) {
+  #roomApp .rm-cards li > button, #roomApp .rm-cards li > div { grid-template-columns: auto minmax(0, 1fr); }
+  #roomApp .rm-cards .ct { grid-column: 1 / -1; }
+}
+@media print {
+  #roomApp .rm-tabs, #roomApp .rm-scene, #roomApp .room-nav { display: none !important; }
+  #roomApp { border: 0; background: #fff; color: #000; }
+}
+
+/* legend glyphs (wide screens) */
+#roomApp .rm-key .g { flex: none; width: 22px; height: 14px; border-radius: 3px; transform: translateY(2px); }
+#roomApp .g-solid { background: #2fb8cf; box-shadow: inset 0 3px 0 #9cf0fb; }
+#roomApp .g-dashed { border: 2px dashed var(--amber); background: rgba(255, 179, 71, .12); }
+#roomApp .g-gone { border: 2px dashed var(--faint); }
+#roomApp .g-amber { background: #e7a24a; }
+#roomApp .g-harm { border: 2px dashed var(--coral); }
+#roomApp .g-action { border: 2px dashed #9DB4FF; background: rgba(74, 115, 240, .3); }
+#roomApp .g-route { height: 0 !important; border-top: 3px dashed var(--cyan); transform: translateY(-3px) !important; }
+#roomApp .g-wait { height: 0 !important; border-top: 3px dashed var(--muted); transform: translateY(-3px) !important; }
+#roomApp .illus-tag, #roomApp .rm-simtag { font-size: 12px; }
+#roomApp .room-lesson { font-size: clamp(18px, 1.6vw, 21px); max-width: 44ch; }
+@media (min-width: 1101px) { #roomApp .rm-scene { position: sticky; top: 72px; align-self: start; } }
+#roomApp .rm-metric span small { font-size: 12px; }

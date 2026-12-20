@@ -32,7 +32,7 @@ export const PROJECTS: Project[] = [
     problem: 'Which 14-day store forecasts can a planner accept, and which need review?',
     insight: 'A machine-learning forecast was more accurate. In a re-analysis it did not reliably reduce leftover stock at equal service: accuracy is not the same as business value.',
     figure: 'Daily error 14.7% vs 17.0%; leftover stock change −15% to +11% across 95–99% service targets, every interval crossing zero.', figureCheck: 'P02-01',
-    evidence: 'Exploratory re-analysis', evClass: 'expl', limit: 'Six holdout periods; real Ecuadorian store data, not UAE. Say “did not reliably”, never “accuracy does not matter”.',
+    evidence: 'Exploratory re-analysis', evClass: 'expl', limit: 'Six holdout periods; real Ecuadorian store data, not UAE. The forecast did not reliably cut leftover stock; this does not mean accuracy does not matter.',
     question: 'Does a more accurate forecast always lead to a better operational decision?', live: IO + 'forecast-vs-instinct/', repo: GH + 'forecast-vs-instinct' },
   { id: '03', title: 'Grounded No More', slug: 'grounded-no-more', commit: 'b64d163', icon: 'aircraft', lever: ['options', 'objective', 'method'],
     problem: 'Which aircraft spares to hold, where, and how to respond when an aircraft is grounded?',

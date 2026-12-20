@@ -2,10 +2,10 @@
 
 | Asset | Source | Licence | Notes |
 |---|---|---|---|
-| 3D hero scene (room, port lights, table, holographic network) | Original, made in code (`src/hero/hero3d.js`, ported from the second pass of `creative/prototypes/hero-3d.html`, Dec 20: digital-twin table with trucks, ships, aircraft, cranes, stock columns and three decision points) | MIT (this project) | No supplied reference image is used. The coded stand-in figures stay in the code and show with `?coded` |
-| Character plates `public/plates/analyst_plate.png`, `public/plates/robot_plate.png` | Original AI-generated artwork made for this project with OpenAI ChatGPT Image Generation (transparency on), 20 December 2026, from the prompts in `creative/Character_plate_prompts.md` | Generated for Akash Gajjar's project; used under OpenAI's terms for generated output | Both characters are fictional; the analyst is not a portrait of Akash. Resized, re-anchored, alpha-cleaned and faded by `scripts/assets/normalise_plates.py` (2048 × 2048 RGBA). Two other images from the same day were not used: a robot with a human face and an analyst looking up |
-| Hero posters `public/hero-poster.jpg` (1600 × 1000) and `public/hero-poster-mobile.jpg` (780 × 975) | Stills of this site's 3D hero, including the two character plates | As the scene and plates | Regenerate after any hero change: `node qa/poster.mjs` (command in the file header) |
-| Warehouse, sea chart, network and chart graphics | Original SVG drawn in code | MIT (this project) | The sea chart is illustrative, not real geography |
+| 3D hero "The Two Minds" (two particle heads, connections, missing-information node) | Original, made in code (`src/hero/hero3d.js`, `anatomy.js`, `glsl.js`, `build.js`, `build.worker.js`, `story.ts`): procedural signed-distance head, GPU particle shaders, Dec 20 2026 | MIT (this project) | Inspired in mood by a third-party image the owner shared; that image is not used, traced or shipped. The heads are anonymous and symbolic |
+| Character plates `assets_archive/plates/analyst_plate.png`, `robot_plate.png` | Original AI-generated artwork made for this project with OpenAI ChatGPT Image Generation (transparency on), 20 December 2026, from the prompts in `creative/Character_plate_prompts.md` | Generated for Akash Gajjar's project; used under OpenAI's terms for generated output | **Retired from the site on 20 December 2026** when the hero changed to The Two Minds. Kept in `assets_archive/` (not served) for the record. Both characters are fictional |
+| Hero posters `public/hero-poster.jpg` (1600 × 1000) and `public/hero-poster-mobile.jpg` (780 × 860) | Stills rendered from this site's own Two Minds scene | As the scene | Shown when WebGL is unavailable, Save-Data is on or `?poster` is used. Regenerate after any hero change: `node qa/poster.mjs` |
+| Warehouse, lost-versus-late, maritime, Decision Room and seven-project scenes; all charts | Original isometric SVG drawn in code | MIT (this project) | The maritime scene is illustrative geography, not to scale |
 | three.js r170 | npm `three@0.170.0` | MIT | Addons: EffectComposer, RenderPass, UnrealBloomPass, OutputPass, ShaderPass, RoomEnvironment, Reflector, SVGLoader |
 | Space Grotesk | npm `@fontsource/space-grotesk@5.1.1` | SIL Open Font License 1.1 | Self-hosted |
 | Inter | npm `@fontsource/inter@5.1.1` | SIL Open Font License 1.1 | Self-hosted |
@@ -14,7 +14,7 @@
 | Project 04 engine outputs | akashgajjar07-hue/against-the-current @ dd92913 | Owner: Akash Gajjar (README says MIT; no LICENSE file in that repo) | Modelled values only |
 | Seven earlier projects | akashgajjar07-hue repositories, pinned commits | MIT (as stated in each repo) | Linked, not copied; not modified |
 
-No stock photography and no third-party illustrations are used. The only AI-generated images are the two character plates above.
+No stock photography and no third-party illustrations are used. No AI-generated image appears on the site any more; the two retired character plates are kept in `assets_archive/` only.
 
 
 ## Third-party art

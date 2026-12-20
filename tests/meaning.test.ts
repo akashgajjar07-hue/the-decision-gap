@@ -3,13 +3,13 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import ev from '../src/data/evidence.json';
-import { simulate } from '../src/sections/exp1';
+import { simulate } from '../src/sections/warehouse';
 
 const E = ev as any;
 const read = (p: string) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const files = ['index.html', 'evidence.html', 'README.md',
   ...readdirSync(new URL('../docs', import.meta.url)).filter(f => f.endsWith('.md') && f !== '06_Implementation_and_QA_Handover.md').map(f => 'docs/' + f),
-  ...['exp1', 'exp2', 'room', 'framework'].map(f => `src/sections/${f}.ts`), 'src/data/content.ts', 'src/hero/hero3d.js'];
+  ...['exp1', 'warehouse', 'maritime', 'callcharts', 'room', 'framework'].map(f => `src/sections/${f}.ts`), 'src/data/content.ts', 'src/hero/hero3d.js'];
 const text = Object.fromEntries(files.map(f => [f, read(f)]));
 const visible = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 

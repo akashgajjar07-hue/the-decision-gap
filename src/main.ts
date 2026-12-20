@@ -8,10 +8,18 @@ import './styles/base.css';
 import './styles/site.css';
 import './styles/hero.css';
 import './styles/sections.css';
+import './styles/warehouse.css';
+import './styles/maritime.css';
+import './styles/room.css';
+import './styles/network.css';
+import './styles/results.css';
+import './styles/callcharts.css';
 import ev from './data/evidence.json';
 import { $, $$ } from './lib/dom';
-import { initWarehouse, initExp1Charts } from './sections/exp1';
-import { initSea, initExp2Charts } from './sections/exp2';
+import { initExp1Charts } from './sections/exp1';
+import { initWarehouse, initLostLate } from './sections/warehouse';
+import { initSea } from './sections/maritime';
+import { initCallCharts } from './sections/callcharts';
 import { initFramework, initNetwork, initLit } from './sections/framework';
 import { initRoom } from './sections/room';
 
@@ -57,26 +65,55 @@ if (stats) {
 // ---------- sections ----------
 const safe = (name: string, f: () => void) => { try { f(); } catch (err) { console.error(name, err); } };
 safe('warehouse', initWarehouse);
+safe('lostLate', initLostLate);
 safe('exp1', initExp1Charts);
 safe('sea', initSea);
-safe('exp2', initExp2Charts);
+safe('callCharts', initCallCharts);
 safe('framework', initFramework);
 safe('network', initNetwork);
 safe('lit', initLit);
 safe('room', initRoom);
 
-// ---------- hero: lazy 3D with a poster fallback ----------
-const hero = $('#top');
-const canWebGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } })();
+// HERO:START (owned by the hero work)
+// ---------- hero: the open-order story (plain DOM, always on) and the lazy Two Minds scene ----------
+import { initStory } from './hero/story'; // (imports are hoisted; kept inside the hero region)
+const story = initStory();
+const hero = $('#top'), stage = $('#box');
+const canWebGL = (() => { try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; } })();
 const saveData = (navigator as any).connection?.saveData === true;
-if (canWebGL && !saveData && !location.search.includes('poster')) {
-  import('./hero/hero3d.js').then(m => {
-    const ok = m.initHero();
-    if (ok !== false) requestAnimationFrame(() => requestAnimationFrame(() => hero.classList.add('gl-on')));
-  }).catch(err => { console.error('hero', err); $('#box').classList.add('no-gl'); });
-} else {
-  $('#box').classList.add('no-gl');
+// Without WebGL the poster is the scene; pin its labels to where the poster shows them
+const POSTER = { desk: { w: 1600, h: 1000, gap: [1030, 217], node: [1030, 398], human: [646, 163], machine: [1420, 162], b: [1029, 612] },
+  mob: { w: 780, h: 860, gap: [389, 285], node: [389, 435], human: [175, 834], machine: [585, 834], b: [389, 611] } };
+function pinPosterTags() {
+  const P = matchMedia('(max-width:860px)').matches ? POSTER.mob : POSTER.desk;
+  const W = stage.clientWidth, H = stage.clientHeight, s = Math.max(W / P.w, H / P.h);
+  const ox = (W - P.w * s) / 2, oy = (H - P.h * s) / 2;
+  // labels are centred on their point (translate -50%); keep each one inside the stage on very narrow phones
+  const at = (el: HTMLElement, xy: number[]) => { const hw = el.offsetWidth / 2 + 6; const x = Math.min(W - hw, Math.max(hw, ox + xy[0] * s)); el.style.transform = `translate3d(${x.toFixed(1)}px, ${(oy + xy[1] * s).toFixed(1)}px, 0)`; };
+  at($('#tGap'), P.gap); at($('#tHuman'), P.human); at($('#tMachine'), P.machine); at($('#tB'), P.b);
+  $('#tGap').style.setProperty('--lead', Math.max(0, (P.node[1] - P.gap[1]) * s - 28).toFixed(0) + 'px');
+  $('#tB').style.setProperty('--lead', '0px');
+  // on desktop the readout sits under the gap, as it does over the live scene
+  const read = $('#heroRead');
+  if (P === POSTER.desk) {
+    const g = parseFloat(getComputedStyle($('#copy')).left) || 16, cw = read.offsetWidth, cr = $('#copy').getBoundingClientRect().right - stage.getBoundingClientRect().left;
+    read.style.left = (W < 1200 ? g : Math.max(cr + 16, Math.min(W - cw - g, ox + P.node[0] * s - cw / 2))) + 'px';
+  } else read.style.left = '';
 }
+function noGL() {
+  hero.classList.remove('gl-boot'); stage.classList.add('no-gl'); hero.classList.add('tags-on', 'still', 'nogl');
+  $('#pause').hidden = true; // nothing moves without WebGL
+  pinPosterTags(); new ResizeObserver(pinPosterTags).observe(stage);
+}
+if (canWebGL && !saveData && !location.search.includes('poster')) {
+  // the opening assembles from darkness, so the still poster only stays up when motion is reduced
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash !== '#clean') hero.classList.add('gl-boot');
+  import('./hero/hero3d.js')
+    .then(m => m.initHero(story))
+    .then(ok => { if (ok) requestAnimationFrame(() => hero.classList.add('gl-on')); else noGL(); })
+    .catch(err => { console.error('hero', err); noGL(); });
+} else noGL();
+// HERO:END
 
 // ---------- chart notes: lead with the takeaway and the limits; the rest one tap away ----------
 {
