@@ -1,0 +1,72 @@
+# 06 · Implementation and QA handover
+
+Project 08 — The Decision Gap. Owner: Akash Gajjar. Built Dec 20, 2026 as a private preview. Nothing has been published or pushed, and none of the seven earlier projects or the personal site was changed.
+
+## 1. What was built
+
+| Part | Where | Notes |
+|---|---|---|
+| Story page | `index.html` | Hero, 30-second findings, 01 The order that never came, 02 One phone call, 03 Six questions (framework and Known / Assumed / Unknown), 04 Seven investigations, 05 Decision Room, 06 Human and machine, 07 Evidence |
+| Evidence Room | `evidence.html` | Daylight page: methods, benchmark table, 38-claim register with filters, 17 corrections, 50 searchable sources, glossary, downloads, credits |
+| 3D hero | `src/hero/hero3d.js` | Second-pass prototype from the creative work, taken in unchanged apart from import paths, the WebGL fallback and the plate path. A still poster shows first and whenever WebGL is off, Save-Data is on or `?poster` is in the address |
+| Charts | `src/lib/charts.ts` | Six hand-built SVG chart types with tooltips, keyboard focus and a table view under each |
+| Data | `scripts/build_data.py` → `src/data/evidence.json`, `public/downloads/` | Every number comes from the approved files in `data/source/`; hashes in `data/SOURCE_SHA256.txt` |
+| Excel toolkit | `public/downloads/the-decision-gap-toolkit.xlsx` | Eight sheets, formulas live; 23 key cells match Python after LibreOffice recalculation |
+| Documents | `docs/` | Data manifest, asset licences, glossary, learning guide, interview prep (3-minute script and Q&A), recruiter one-pager, LinkedIn text, this handover |
+
+Stack: Vite 6.0.7, TypeScript 5.7.3, three.js 0.170.0, self-hosted Inter and Space Grotesk. No framework, no chart library, no tracking, no cookies. The Decision Room stores nothing.
+
+## 2. How to run it
+
+```bash
+npm ci
+npm run data       # rebuild evidence.json and the CSV downloads from data/source/
+npm test           # 33 number checks
+npm run build      # type check, then build to dist/
+npm run preview    # http://localhost:4173
+npm run qa         # 52 browser checks (see qa/README.md)
+```
+
+## 3. Decisions made during the build
+
+- **One source of truth for numbers.** Typed numbers on the page carry a `data-check` id. `tests/numbers.test.ts` fails if any of them drifts from the approved register.
+- **A data bug was found and fixed.** The Experiment 2 Decision Room catalogue rounded true reliability to one decimal, so 0.75 became 0.8 and 108 rows shared a key. The catalogue is rebuilt from the Round 4 rows with two decimals. Logged in the Evidence Room corrections.
+- **The teaching model is labelled.** The warehouse animation uses a simplified model (demand 60 a period, target 220, two-period lead time) and says so. Experiment numbers sit beside it, never inside it.
+- **Hidden Cushion stays deferred.** Its data could not be obtained and checked, so it appears only as "Blocked" in the claim register.
+- **Human research is kept apart.** Chapter 06 quotes published studies of real people with their own evidence labels, and states that neither experiment involved a human participant.
+- **AI assistance is disclosed** in the footer and the Evidence Room credits: Akash directed the work and approved each stage; AI tools did much of the research, code, writing and testing under his direction.
+
+## 4. QA results (headless Chromium 131, Dec 20)
+
+52 of 52 browser checks pass, and 33 of 33 number checks pass.
+
+| Area | Result |
+|---|---|
+| Layout | No sideways scrolling on either page at 320, 390, 768, 1024, 1440 or 1920 px |
+| Console | No errors on either page at any width, or in the 3D hero |
+| 3D hero | WebGL starts and replaces the poster; Pause motion stops it; a table decision point switches the lens; the open-order panel opens with focus inside, "It is lost" gives the 200-unit top-up, Escape closes it and returns focus |
+| Charts and interactions | Chart labels match the data; cost-setting toggle, warehouse (late plus write-off shows the duplicate 300), ship-line ledger (N1 AED 5,080, 95% interval 5,015 to 5,144), heatmap with a call cost (−AED 3,940), Decision Room end to end, project network |
+| Keyboard | 128 distinct tab stops, no trap, a visible focus ring on every stop |
+| Reduced motion | No looping animation; the hero opens still on day 9 |
+| Accessibility | axe-core 4.10.2: no WCAG A or AA violations on either page |
+| Links and downloads | Every internal link, anchor and download resolves; 52 external links listed, not fetched |
+| Performance | Largest paint 212 ms and layout shift 0.002 on a 10 Mbit/s profile; 212 KB of JavaScript before the 3D chunk, which loads after first paint (160 KB compressed) |
+| Print | The Evidence Room prints to PDF |
+
+Every section was also reviewed by eye at 1440 and 390 px, and the hero at 1440×900, 1280×720, 1024×768 and 390×844. Fixes from that review: words overlapping the scene on phones, warehouse labels crossing each other, project names missing from the network, framework panel focus ring, and the corrections and sources tables now read as cards on phones.
+
+## 5. Not tested, and known limits
+
+- **Safari, WebKit and real iPhones** could not be run here. Test on Akash's Mac in Safari and on a phone before publishing.
+- **Real graphics cards.** All WebGL ran in software, so frame rate is unmeasured. The hero caps pixel ratio at 1.75, drops the mirror floor on narrow screens and stops rendering off screen.
+- **Screen readers** were not tested. The structure, labels, live regions and table views are in place, but a VoiceOver pass on the Mac is still needed.
+- **External links** were not fetched from this environment.
+- **The two figures in the hero** are still the weakest part of the art, as the creative handover says. No image generator or suitable licensed character model was available. Generated plates can be dropped into `public/plates/` and shown with `?plates`; any third-party asset must be CC0 or CC-BY and recorded in `docs/ASSET_LICENCES.md`.
+- **On phones the hero crops the figures**; the table and its labels stay readable.
+
+## 6. Before publishing (needs Akash)
+
+1. Look through the preview and approve it, or send changes.
+2. Create a new repository under his own GitHub account and push from his Mac. Every commit in the local history credits AI assistance.
+3. Turn on GitHub Pages (GitHub Actions source), then check the live site in Safari and on a phone.
+4. Add the live link to the personal site and LinkedIn only when he chooses to.
