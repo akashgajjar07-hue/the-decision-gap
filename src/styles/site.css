@@ -162,3 +162,4 @@ table.data tr:last-child td { border-bottom: 0; }
 .surface-light .big { font-family: var(--display); font-weight: 500; letter-spacing: -.02em; color: var(--ink); line-height: 1; }
 .illus-tag { display: inline-flex; align-items: center; gap: 6px; font: 600 11px/1 var(--text); letter-spacing: .06em; text-transform: uppercase; padding: 6px 9px; border-radius: 999px; background: rgba(255, 179, 71, .14); color: var(--amber); border: 1px solid rgba(255, 179, 71, .35); }
 .surface-light .illus-tag { background: rgba(138, 80, 0, .08); color: var(--amber-ink); border-color: rgba(138, 80, 0, .3); }
+.finding .ev { white-space: normal; max-width: 100%; }

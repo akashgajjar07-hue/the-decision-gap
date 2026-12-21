@@ -8,7 +8,8 @@ import { simulate } from '../src/sections/warehouse';
 const E = ev as any;
 const read = (p: string) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 const files = ['index.html', 'evidence.html', 'README.md',
-  ...readdirSync(new URL('../docs', import.meta.url)).filter(f => f.endsWith('.md') && f !== '06_Implementation_and_QA_Handover.md').map(f => 'docs/' + f),
+  // every handover and reference document (history/ is a dated record of earlier wording and is excluded)
+  ...readdirSync(new URL('../docs', import.meta.url), { recursive: true }).map(String).filter(f => f.endsWith('.md') && !f.startsWith('history')).map(f => 'docs/' + f),
   ...['exp1', 'warehouse', 'maritime', 'callcharts', 'room', 'framework'].map(f => `src/sections/${f}.ts`), 'src/data/content.ts', 'src/hero/hero3d.js'];
 const text = Object.fromEntries(files.map(f => [f, read(f)]));
 const visible = (s: string) => s.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');

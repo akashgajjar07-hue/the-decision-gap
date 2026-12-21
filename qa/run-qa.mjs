@@ -1,6 +1,6 @@
 // Browser QA for The Decision Gap. Serve dist/ first (npm run preview), then: npm run qa
 // Uses Playwright with any Chromium; set CHROME=/path/to/chrome if Playwright's own browser is not installed.
-import { chromium } from 'playwright';
+import { launch as launchBrowser, NAME } from './browser.mjs';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
@@ -8,9 +8,8 @@ const AXE = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const BASE = process.env.BASE || 'http://localhost:4173/';
 const OUT = new URL('./out/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
 const ev = JSON.parse(readFileSync(new URL('../src/data/evidence.json', import.meta.url)));
-const launch = { args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] };
-if (process.env.CHROME) launch.executablePath = process.env.CHROME;
-const browser = await chromium.launch(launch);
+const browser = await launchBrowser(NAME === 'chromium' ? { args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] } : {});
+console.log('browser:', NAME);
 const report = { started: new Date().toISOString(), checks: [] };
 const check = (name, ok, detail = '') => { report.checks.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? '  · ' + detail : ''}`); };
 
@@ -176,8 +175,8 @@ for (const url of ['?poster', 'evidence.html']) {
   await p.context().close();
 }
 
-// 8. performance (software rendering; indicative only)
-{
+// 8. performance (software rendering; indicative only; Chromium only: uses the DevTools protocol)
+if (NAME === 'chromium') {
   const p = await page({ viewport: { width: 1440, height: 900 } });
   const client = await p.context().newCDPSession(p);
   await client.send('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: 10 * 1024 * 1024 / 8, uploadThroughput: 2 * 1024 * 1024 / 8 });
@@ -191,8 +190,8 @@ for (const url of ['?poster', 'evidence.html']) {
   await p.context().close();
 }
 
-// 9. print
-{
+// 9. print (PDF output is a Chromium-only Playwright feature)
+if (NAME === 'chromium') {
   const p = await page();
   await p.goto(BASE + 'evidence.html', { waitUntil: 'networkidle' });
   await p.emulateMedia({ media: 'print' });
@@ -202,7 +201,8 @@ for (const url of ['?poster', 'evidence.html']) {
 
 report.finished = new Date().toISOString();
 report.passed = report.checks.filter(c => c.ok).length; report.failed = report.checks.filter(c => !c.ok).length;
-writeFileSync(OUT + 'qa-report.json', JSON.stringify(report, null, 1));
+report.browser = NAME;
+writeFileSync(OUT + `qa-report-${NAME}.json`, JSON.stringify(report, null, 1));
 console.log(`\n${report.passed} passed, ${report.failed} failed`);
 await browser.close();
 process.exit(report.failed ? 1 : 0);

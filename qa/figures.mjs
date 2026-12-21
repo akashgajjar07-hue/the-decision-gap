@@ -3,7 +3,7 @@
 // (the teaching model's simulate() for the warehouse; src/data/evidence.json for everything else).
 // Run after `npx vitest run` (which writes qa/out/expected-warehouse.json) with `npm run preview` up:
 //   CHROME=<path> node qa/figures.mjs
-import { chromium } from 'playwright';
+import { launch, NAME } from './browser.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const BASE = process.env.BASE || 'http://localhost:4173/';
 const OUT = new URL('./out/', import.meta.url).pathname; mkdirSync(OUT, { recursive: true });
@@ -16,7 +16,7 @@ const rnd = v => { const f = Math.floor(v); const d = v - f; return Math.abs(d -
 const aed = v => 'AED ' + Math.abs(rnd(v)).toLocaleString('en-US');
 const num = s => +String(s).replace(/[^\d.\-−]/g, '').replace('−', '-');
 
-const b = await chromium.launch({ executablePath: process.env.CHROME });
+const b = await launch(); console.log('browser:', NAME);
 const p = await b.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
 const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
 await p.goto(BASE + 'index.html?poster', { waitUntil: 'networkidle' });

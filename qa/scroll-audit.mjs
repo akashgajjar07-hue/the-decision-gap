@@ -4,13 +4,13 @@
 //  - content that spills out of its section into the next one
 //  - text wider than its own box
 // Usage: CHROME=<path> BASE=http://localhost:4173/ OUT=/tmp/x node qa/scroll-audit.mjs
-import { chromium } from 'playwright';
+import { launch, NAME } from './browser.mjs';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const BASE = process.env.BASE || 'http://localhost:4173/', OUT = process.env.OUT || 'qa/out/scroll';
 const WIDTHS = (process.env.WIDTHS || '1440,390').split(',').map(Number);
 const shots = process.env.SHOTS !== '0';
 mkdirSync(OUT, { recursive: true });
-const b = await chromium.launch({ executablePath: process.env.CHROME, args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] });
+const b = await launch(NAME === 'chromium' ? { args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist'] } : {}); console.log('browser:', NAME);
 const report = {};
 for (const w of WIDTHS) {
   const p = await b.newPage({ viewport: { width: w, height: w < 800 ? 844 : 900 } });

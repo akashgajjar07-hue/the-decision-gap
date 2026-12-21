@@ -62,7 +62,7 @@ export function initCallCharts() {
     </div>
     <div class="cc-controls">
       ${seg('ccCase', 'Modelled case', [['A', 'Case A'], ['B', 'Case B']], 'B')}
-      <p class="cc-caseline"><b>Case A and Case B</b> are Project 04’s two versions of the importer’s problem, with different containers, constraints and costs. Case B is the headline case. At 30% refusal, planning without asking costs ${F.aed(E.exp2.base['B|0.3'])} in Case B and ${F.aed(E.exp2.base['A|0.3'])} in Case A (modelled).</p>
+      <p class="cc-caseline"><b>Case A and Case B</b> are Project 04’s two versions of the importer’s problem. In Case A the five containers share 3 Khor Fakkan truck slots. Case B, the headline case, adds two fixed boxes (K6 already inside the Gulf, K7 landed at Khor Fakkan by its own carrier), which leaves 2 slots for the five decisions. At 30% refusal, planning without asking costs ${F.aed(E.exp2.base['B|0.3'])} in Case B and ${F.aed(E.exp2.base['A|0.3'])} in Case A (modelled).</p>
       ${seg('ccQ', 'Chance a ship line refuses a diversion (assumed)', qsInfo.map(q => [String(q), P(q)] as [string, string]), '0.3', 'wide')}
     </div>
     <div class="cc-plot" id="ccBars"></div>
