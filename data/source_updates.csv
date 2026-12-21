@@ -1,0 +1,7 @@
+id,field,new,reason
+D3,venue,Management Science 66(11):5182-5190,Volume and issue confirmed in the reference list of D4 on RePEc/IDEAS (21 Dec 2026)
+D4,year,2026,Issue year: Management Science 72(1) January 2026 (RePEc/IDEAS record read 21 Dec 2026)
+D4,venue,Management Science 72(1):119-127 (January 2026; online first 2025),Bibliographic record confirmed on RePEc/IDEAS (21 Dec 2026)
+D4,access_status,abstract and bibliographic record only (RePEc/IDEAS record read 21 Dec 2026; publisher page not readable by automated tools),Akash/Atlas audit asked for the access level of each source to be recorded
+D4,finding,"large-scale field experiment at a spare-parts retail chain: letting merchants make judgmental adjustments to forecast inputs raised profitability 4.92% on average vs fully automated forecasting; benefit varies with SKU margin, product lifecycle and supplier size (motivation-opportunity-ability framework); better forecasts did not necessarily mean better profit",Expanded from the abstract; no figure beyond 4.92% is used
+D4,relevance,"qualifies D3 (same first two authors): adjusting the inputs to an algorithm helped where overriding its outputs had hurt; where and how the human intervenes matters. Abstract only",Relationship to D3 stated as the audit asked

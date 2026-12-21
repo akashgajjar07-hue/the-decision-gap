@@ -1,9 +1,9 @@
 {
  "generated_from": {
-  "C_source_ledger.csv": "f6c73fcc71d5960e0a7c98c03af7bdab8ce1b0fc2eac1200c526687db8435e28",
+  "C_source_ledger.csv": "acde8d8006844cd99f0bf416f5b0dfe6ea9793ca42cf4677387041461fd935ca",
   "approved_numbers.csv": "0bd361ed2b1c56835cc1e2619ef1bc8ce33d674ba351a2f02cbde705ad6e5a50",
   "claim_register.csv": "2cb89bade685722cc9442df79a351564ea877b3907fd15e6ebc67bb11b3de159",
-  "correction_log.csv": "32edfd92d1a69b8fdcadff76429d5f09911edc6f9a36249d5dcf874296938ee9",
+  "correction_log.csv": "3eb4bdaa82ae6e4307fafb57485674bcacb7e2e5679475e6d5d591fe29f71b93",
   "decision_room_catalog_exp1.csv": "9bf8d08bde7bb41153c4a570b3ddd8073b1e5c3eadcd29918810627ea4d77da9",
   "exp1_hypotheses.csv": "8836791ed5aeb3f99ecef6ca453e07e3fe29f879e6219bfb6078b068ebefc346",
   "exp1_policy_summary.csv": "4f8b2c8fd9c78bc707b702fa80d10b7e13ef0ce5595cd7cf27e446a87dcb1610",
@@ -1173,12 +1173,66 @@
   },
   {
    "id": "G10",
-   "raised_by": "Akash/Atlas audit (Dec 21)",
+   "raised_by": "Akash/Atlas audit (21 Dec 2026)",
    "item": "Kesavan Kushwaha Steele source D4",
    "was": "Listed as Management Science (online 2025); finding summarised from abstract",
-   "now": "Bibliographic details confirmed as Management Science 72(1):119-127, Jan 2026; access level recorded as abstract only; relationship to D3 stated; added to the Published research section with the abstract-only caveat",
+   "now": "Bibliographic details confirmed as Management Science 72(1):119-127, January 2026; access level recorded as abstract and bibliographic record only; relationship to D3 stated; added to the Published research section with the abstract-only caveat",
    "evidence": "RePEc/IDEAS record for DOI 10.1287/mnsc.2024.06321 (read 21 Dec 2026)",
-   "files_updated": "C_source_ledger D3 D4; content.ts STUDIES"
+   "files_updated": "data/source_updates.csv (overlay; original ledger unchanged); content.ts STUDIES"
+  },
+  {
+   "id": "G11",
+   "raised_by": "Akash/Atlas audit (21 Dec 2026)",
+   "item": "Benchmark accounting gap wording",
+   "was": "'an accounting choice that alone moves the formula's score from 0.44 to 0.52'",
+   "now": "States the authors' scores (formula 0.445, Gemini 3 Flash hybrid 0.538) and that the same formula scores 0.521 inside the authors' submission script; most of the published gap is accounting; our re-analysis, not an author figure; no AI system run",
+   "evidence": "approved numbers B-01 B-02 B-03",
+   "files_updated": "evidence.html"
+  },
+  {
+   "id": "G12",
+   "raised_by": "Akash/Atlas audit (21 Dec 2026)",
+   "item": "Reliability illustration wording",
+   "was": "'6 trusted but wrong' answers in a 20-dot illustration",
+   "now": "'6 fewer right than expected' in an illustrative 20-answer representation; the dots do not identify which answers are wrong",
+   "evidence": "exp2 trust grid (believed 0.9 vs true 0.6)",
+   "files_updated": "callcharts.ts"
+  },
+  {
+   "id": "G13",
+   "raised_by": "Akash/Atlas audit (21 Dec 2026)",
+   "item": "Value before and after the cost of asking",
+   "was": "'Model value' and 'Result'",
+   "now": "'Value of acting on the answer, before the cost of asking (tested)' and 'Net value after the cost of asking (derived)'",
+   "evidence": "exp2 trust grid; visitor-entered cost",
+   "files_updated": "callcharts.ts"
+  },
+  {
+   "id": "G14",
+   "raised_by": "Akash/Atlas audit (21 Dec 2026)",
+   "item": "Break-even scope",
+   "was": "'stops losing money at about 74.9% actual reliability' beside a believed-90% example",
+   "now": "Break-even is for an answer acted on as certain (believed 100%) and applies to that ship line and setting only; range 51% to 96% across 18 settings",
+   "evidence": "exp2_break_even.csv",
+   "files_updated": "callcharts.ts; room.ts"
+  },
+  {
+   "id": "G15",
+   "raised_by": "Akash/Atlas audit (21 Dec 2026)",
+   "item": "Shelf capacity and teaching periods",
+   "was": "Scene label 'Over the shelf's capacity'",
+   "now": "The teaching model has no capacity limit; the drawn rack holds 240 units and extra stock is drawn on the floor. Teaching model runs 11 periods; experiments ran 50 periods per problem; not comparable",
+   "evidence": "warehouse-model.ts",
+   "files_updated": "warehouse-scene.ts; warehouse.ts"
+  },
+  {
+   "id": "G16",
+   "raised_by": "Akash/Atlas audit (21 Dec 2026)",
+   "item": "30-second summary lead",
+   "was": "Led with +0.27 score points",
+   "now": "Leads with mean demand served 22.4% to 64.2% (+41.8 percentage points; not a relative rise or profit figure), then the score",
+   "evidence": "exp1_policy_summary.csv (fill)",
+   "files_updated": "index.html"
   },
   {
    "id": "R1",
@@ -10335,9 +10389,9 @@
    "title": "Profit implications of judgmental adjustments to forecast inputs: Evidence from a large-scale field experiment",
    "venue": "Management Science 72(1):119-127 (January 2026; online first 2025)",
    "doi_or_url": "10.1287/mnsc.2024.06321",
-   "access_status": "abstract and bibliographic record only (RePEc/IDEAS record checked 21 Dec 2026; publisher page not readable by automated tools)",
-   "finding": "large-scale field experiment at a spare-parts retail chain: letting merchants make judgmental adjustments to forecast inputs raised profitability 4.92% on average vs fully automated forecasting; benefit varies with SKU margin, product lifecycle and supplier size (motivation-opportunity-ability); better forecasts did not necessarily mean better profit",
-   "relevance": "qualifies D3 (same first two authors): adjusting the inputs to an algorithm helped where overriding its outputs had hurt; where and how the human intervenes matters. Abstract only: no effect sizes beyond 4.92% are used"
+   "access_status": "abstract and bibliographic record only (RePEc/IDEAS record read 21 Dec 2026; publisher page not readable by automated tools)",
+   "finding": "large-scale field experiment at a spare-parts retail chain: letting merchants make judgmental adjustments to forecast inputs raised profitability 4.92% on average vs fully automated forecasting; benefit varies with SKU margin, product lifecycle and supplier size (motivation-opportunity-ability framework); better forecasts did not necessarily mean better profit",
+   "relevance": "qualifies D3 (same first two authors): adjusting the inputs to an algorithm helped where overriding its outputs had hurt; where and how the human intervenes matters. Abstract only"
   },
   {
    "id": "D5",
@@ -10626,6 +10680,44 @@
    "access_status": "not accessed (bibliographic)",
    "finding": "objectives first, then alternatives",
    "relevance": "overlaps Objective lens"
+  }
+ ],
+ "source_updates": [
+  {
+   "id": "D3",
+   "field": "venue",
+   "new": "Management Science 66(11):5182-5190",
+   "reason": "Volume and issue confirmed in the reference list of D4 on RePEc/IDEAS (21 Dec 2026)"
+  },
+  {
+   "id": "D4",
+   "field": "year",
+   "new": "2026",
+   "reason": "Issue year: Management Science 72(1) January 2026 (RePEc/IDEAS record read 21 Dec 2026)"
+  },
+  {
+   "id": "D4",
+   "field": "venue",
+   "new": "Management Science 72(1):119-127 (January 2026; online first 2025)",
+   "reason": "Bibliographic record confirmed on RePEc/IDEAS (21 Dec 2026)"
+  },
+  {
+   "id": "D4",
+   "field": "access_status",
+   "new": "abstract and bibliographic record only (RePEc/IDEAS record read 21 Dec 2026; publisher page not readable by automated tools)",
+   "reason": "Akash/Atlas audit asked for the access level of each source to be recorded"
+  },
+  {
+   "id": "D4",
+   "field": "finding",
+   "new": "large-scale field experiment at a spare-parts retail chain: letting merchants make judgmental adjustments to forecast inputs raised profitability 4.92% on average vs fully automated forecasting; benefit varies with SKU margin, product lifecycle and supplier size (motivation-opportunity-ability framework); better forecasts did not necessarily mean better profit",
+   "reason": "Expanded from the abstract; no figure beyond 4.92% is used"
+  },
+  {
+   "id": "D4",
+   "field": "relevance",
+   "new": "qualifies D3 (same first two authors): adjusting the inputs to an algorithm helped where overriding its outputs had hurt; where and how the human intervenes matters. Abstract only",
+   "reason": "Relationship to D3 stated as the audit asked"
   }
  ]
 }

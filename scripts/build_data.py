@@ -76,7 +76,7 @@ def main():
             "status", "qualification", "correction"]
     for row in claim_rows:
         data["claims"].append({k: row.get(k, "") for k in keep})
-    data["corrections"] = rows("correction_log.csv") + [
+    data["corrections"] = rows("correction_log.csv") + rows_at(os.path.join(ROOT, "data", "correction_additions.csv")) + [
         {"id": f"R{i}", "raised_by": "Akash/Atlas (final review)", "item": f'{fx["id"]} {fx["field"]}', "was": fx["old"],
          "now": fx["new"], "evidence": fx["reason"], "files_updated": "claim_register, approved_numbers"}
         for i, fx in enumerate([f for f in fixes if f["register"] in ("both", "claim")], start=1)]
@@ -182,7 +182,14 @@ def main():
                     "t_quantile": T9, "batches": 10}
 
     # 6. Sources ---------------------------------------------------------------
+    # Source ledger with the post-approval updates in data/source_updates.csv applied (the research file itself is unchanged)
     data["sources"] = rows("C_source_ledger.csv")
+    updates = rows_at(os.path.join(ROOT, "data", "source_updates.csv"))
+    by_id = {s["id"]: s for s in data["sources"]}
+    for u in updates:
+        assert u["id"] in by_id and u["field"] in by_id[u["id"]], f"unknown source update {u}"
+        by_id[u["id"]][u["field"]] = u["new"]
+    data["source_updates"] = updates
 
     for name in sorted(os.listdir(SRC)):
         data["generated_from"][name] = sha(name)
@@ -191,14 +198,13 @@ def main():
     #    two decimals (the research copy rounded a true reliability of 0.75 to 0.8, duplicating 108 keys).
     dl = os.path.join(ROOT, "public", "downloads")
     os.makedirs(dl, exist_ok=True)
-    with open(os.path.join(SRC, "C_source_ledger.csv"), "rb") as a, open(os.path.join(dl, "source_ledger.csv"), "wb") as b:
-        b.write(a.read())
     def write_rows(name, rws):
         with open(os.path.join(dl, name), "w", newline="", encoding="utf-8") as f:
             w = csv.DictWriter(f, fieldnames=list(rws[0].keys())); w.writeheader(); w.writerows(rws)
     write_rows("approved_numbers.csv", numbers_rows)
     write_rows("claim_register.csv", claim_rows)
     write_rows("correction_log.csv", data["corrections"])
+    write_rows("source_ledger.csv", data["sources"])
     cat = rows("decision_room_catalog_exp1.csv")
     for row in cat:
         for k in ("choice", "best_on_score", "best_on_demand_met"):
