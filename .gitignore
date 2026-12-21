@@ -3,3 +3,5 @@ dist/
 qa/out/
 *.log
 .agent-*
+
+qa/visual-baseline-local/

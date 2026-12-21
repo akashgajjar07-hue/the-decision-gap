@@ -34,7 +34,7 @@ git push                    # GitHub Actions tests, builds and redeploys
 5. Every correction appears in the public correction log.
 
 ## Visual references
-After an intended visual change: `npm run qa:visual` shows which views differ (`qa/out/visual/`); look at them, then `npm run qa:visual:approve` to accept. Never approve without looking.
+After an intended visual change: `npm run qa:visual` shows which views differ (`qa/out/visual/`); capture the intended revision with `npm run qa:visual:capture`, review `qa/out/visual/review.html`, then `npm run qa:visual:approve` to accept. Never approve without looking.
 
 ## Dependencies
 Versions are pinned in `package-lock.json`. To update: `npm outdated`, update one package, `npm test && npm run build && npm run qa:all`, commit. three.js changes can affect the hero; check it by eye on a Mac and an iPhone.

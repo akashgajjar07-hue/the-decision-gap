@@ -1,7 +1,7 @@
 // Lost versus late: two small operational scenes from the teaching model, then the verified
 // trade-off from the severe-delay experiment (numbers read from evidence.json at runtime).
 import ev from '../data/evidence.json';
-import { $, $$, segmented, fmt } from '../lib/dom';
+import { $, $$, segmented, fmt, observeLayout } from '../lib/dom';
 import { simulate, TEACH, type Truth } from './warehouse-model';
 import { WarehouseScene } from './warehouse-scene';
 
@@ -108,9 +108,9 @@ export function initLostLate() {
     let scene = new WarehouseScene(host, opts);
     const steps = simulate(c.truth, 'writeoff');
     let cur = 2;
-    new ResizeObserver(() => {
+    observeLayout(host, () => {
       if ((host.clientWidth < scene.narrowBelow) !== scene.narrow) { scene.destroy(); scene = new WarehouseScene(host, opts); show(cur); } else scene.relayout();
-    }).observe(host);
+    });
     const show = (i: number) => {
       cur = i;
       const st = steps[c.steps[i]];

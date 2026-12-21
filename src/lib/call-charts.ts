@@ -1,6 +1,6 @@
 // Charts for "One phone call": carrier value, reliability and break-even.
 // Hand-built SVG drawn at the real pixel width, so every font-size is on-screen px (>= 12).
-import { svg, text } from './dom';
+import { svg, text, observeLayout } from './dom';
 import { C, bindTip } from './charts';
 
 // Light-surface (porcelain) inks and the carrier palette stepped for light mode.
@@ -51,7 +51,7 @@ export function mountW(host: HTMLElement, draw: (w: number) => SVGElement) {
   };
   render();
   let last = host.clientWidth;
-  new ResizeObserver(() => { if (Math.abs(host.clientWidth - last) > 4) { last = host.clientWidth; render(); } }).observe(host);
+  observeLayout(host, () => { if (Math.abs(host.clientWidth - last) > 4) { last = host.clientWidth; render(); } });
   return render;
 }
 

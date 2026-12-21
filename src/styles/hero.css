@@ -106,7 +106,8 @@
 #top .hero-st button[data-s="lost"][aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--coral-ink); }
 #top .hero-st button[data-s="arrived"][aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--teal-ink); }
 #top .hero-st button[data-s="unknown"][aria-pressed="true"] { box-shadow: inset 0 -3px 0 var(--amber-ink); }
-#top.investigated #invBtn { display: none; }
+/* Hide this trigger while its answers are open; show it again before restoring focus. */
+#top #invBtn[aria-expanded="true"] { display: none; }
 #top .read-out { margin-top: 10px; font-size: 15px; line-height: 1.45; color: var(--titanium); }
 #top .read-note { margin-top: 6px; font-size: 13px; line-height: 1.4; color: var(--faint); }
 

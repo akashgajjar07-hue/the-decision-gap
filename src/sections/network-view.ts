@@ -2,7 +2,7 @@
 // Lines join projects that turned on the same decision question (shared "lever" in content.ts).
 // Every fact shown comes from PROJECTS and LENSES; this file only adds scene keys,
 // industry names and a one-line plain-language lead for each project.
-import { $$, h, reduceMotion } from '../lib/dom';
+import { $$, h, reduceMotion, observeLayout } from '../lib/dom';
 import { LENSES, PROJECTS, type Project } from '../data/content';
 import { sceneSVG, type SceneKey } from './network-scenes';
 
@@ -105,7 +105,7 @@ export function buildNetwork(map: HTMLElement, card: HTMLElement, short: Record<
     }
     lines.innerHTML = out;
   }
-  new ResizeObserver(() => drawLinks()).observe(stage);
+  observeLayout(stage, drawLinks);
 
   function select(id: string, scroll: boolean) {
     const p = PROJECTS.find(x => x.id === id);

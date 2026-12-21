@@ -15,7 +15,8 @@
     "qa:scroll": "node qa/scroll-audit.mjs",
     "qa:stress": "node qa/stress.mjs",
     "qa:visual": "node qa/visual.mjs",
-    "qa:visual:approve": "UPDATE=1 node qa/visual.mjs",
+    "qa:visual:capture": "CAPTURE=1 node qa/visual.mjs",
+    "qa:visual:approve": "APPROVE_CAPTURE=1 node qa/visual.mjs",
     "qa:all": "node qa/run-qa.mjs && node qa/figures.mjs && node qa/stress.mjs && SHOTS=0 node qa/scroll-audit.mjs && node qa/visual.mjs",
     "coast": "node scripts/build_coast.mjs"
   },

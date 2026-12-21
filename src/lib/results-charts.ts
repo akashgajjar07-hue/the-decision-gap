@@ -1,7 +1,7 @@
 // Results charts for experiment one, drawn on a light analytical surface.
 // HTML rows (labels wrap, stay large) with one SVG per row on a shared scale.
 // Every value comes from the caller, which reads evidence.json.
-import { svg, text, h } from './dom';
+import { svg, text, h, observeLayout } from './dom';
 import { bindTip } from './charts';
 
 // Light-surface palette. Semantic marks validated with the dataviz validator
@@ -117,8 +117,8 @@ export function rowChart<R extends RowSpec>(host: HTMLElement, o: RowChartOpts<R
   draw();
   let last = 0;
   (host as any).__rcRO?.disconnect();
-  const ro = new ResizeObserver(() => { const cw = root.getBoundingClientRect().width; if (Math.abs(cw - last) > 2) { last = cw; draw(); } });
-  ro.observe(root); (host as any).__rcRO = ro;
+  const ro = observeLayout(root, () => { const cw = root.getBoundingClientRect().width; if (Math.abs(cw - last) > 2) { last = cw; draw(); } });
+  (host as any).__rcRO = ro;
   return draw;
 }
 

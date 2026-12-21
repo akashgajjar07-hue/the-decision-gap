@@ -15,7 +15,7 @@ import './styles/network.css';
 import './styles/results.css';
 import './styles/callcharts.css';
 import ev from './data/evidence.json';
-import { $, $$ } from './lib/dom';
+import { $, $$, observeLayout, installFocusIndicators } from './lib/dom';
 import { initExp1Charts } from './sections/exp1';
 import { initWarehouse, initLostLate } from './sections/warehouse';
 import { initSea } from './sections/maritime';
@@ -24,6 +24,7 @@ import { initFramework, initNetwork, initLit } from './sections/framework';
 import { initRoom } from './sections/room';
 
 document.documentElement.classList.add('js');
+installFocusIndicators();
 
 // ---------- bar, menu, progress, current section ----------
 const bar = $('#bar'), prog = $('#progress'), menuBtn = $<HTMLButtonElement>('#menuBtn'), nav = $('#siteNav');
@@ -103,7 +104,7 @@ function pinPosterTags() {
 function noGL() {
   hero.classList.remove('gl-boot'); stage.classList.add('no-gl'); hero.classList.add('tags-on', 'still', 'nogl');
   $('#pause').hidden = true; // nothing moves without WebGL
-  pinPosterTags(); new ResizeObserver(pinPosterTags).observe(stage);
+  pinPosterTags(); observeLayout(stage, pinPosterTags);
 }
 if (canWebGL && !saveData && !location.search.includes('poster')) {
   // the opening assembles from darkness, so the still poster only stays up when motion is reduced

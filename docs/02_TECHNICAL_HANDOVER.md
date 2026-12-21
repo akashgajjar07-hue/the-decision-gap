@@ -74,5 +74,5 @@ Rounding rule: AED values round half to even on exact .5 ties (S1 at Case B 30% 
 - Never edit `data/source/`. Put corrections in the overlay CSVs and rebuild with `npm run data`.
 - Never type a result number into code or HTML without a `data-check` key and a matching entry in `tests/numbers.test.ts`.
 - Scope every new CSS rule under its section's id; avoid global class names such as `.play`, `.on`, `.open` (see 03, bug 1).
-- After any visual change: `npm run qa:visual`, look at the diffs in `qa/out/visual/`, then approve with `npm run qa:visual:approve`.
+- After any visual change: `npm run qa:visual`, look at the diffs in `qa/out/visual/`, capture the intended revision using `npm run qa:visual:capture`, review `qa/out/visual/review.html`, then approve with `npm run qa:visual:approve`.
 - Commands, rollback and troubleshooting: 06_GITHUB_DEPLOYMENT_GUIDE.md and 10_MAINTENANCE_GUIDE.md.

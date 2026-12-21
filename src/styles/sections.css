@@ -4,9 +4,9 @@
 svg.chart { overflow: visible; font-family: var(--text); }
 svg.chart text { font-variant-numeric: tabular-nums; }
 svg.chart .mark { cursor: default; outline: none; }
-svg.chart .mark:focus-visible circle:last-of-type, svg.chart .mark:hover circle:last-of-type { stroke: #fff; }
+svg.chart .mark:focus circle:last-of-type, svg.chart .mark:hover circle:last-of-type { stroke: #fff; }
 svg.chart .cell { cursor: pointer; outline: none; }
-svg.chart .cell:focus-visible rect { stroke: var(--cyan); stroke-width: 3; }
+svg.chart .cell:focus rect { stroke: var(--cyan); stroke-width: 3; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 6px 0 4px; font-size: 13px; color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: 7px; }
 .legend i { width: 10px; height: 10px; border-radius: 50%; }
@@ -135,7 +135,7 @@ tr.mine2 { background: rgba(109, 227, 249, .07); }
 @media (max-width: 900px) { }
 @media (max-width: 640px) { .sub-h { flex-direction: column; gap: 6px; } }
 @media (max-width: 900px) { .sea-scene { min-height: 0; } }
-svg.chart .mark:focus-visible > :first-child, svg.chart .mark:hover > :first-child { stroke: #6DE3F9; stroke-width: 2; }
+svg.chart .mark:focus > :first-child, svg.chart .mark:hover > :first-child { stroke: #6DE3F9; stroke-width: 2; }
 .sea-scene svg, .net-map svg { overflow: hidden; }
 @media (max-width: 640px) { }
 @media (max-width: 640px) {

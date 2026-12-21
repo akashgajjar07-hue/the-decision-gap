@@ -1,6 +1,6 @@
 /* Evidence Room: daylight reading surface, same identity. */
 body.day { background: var(--porcelain); color: var(--ink); color-scheme: light; }
-body.day :focus-visible { outline-color: var(--cobalt); }
+body.day :focus-visible, body.day summary:focus { outline-color: var(--cobalt); }
 .day-bar.solid { background: rgba(245, 247, 250, .92); border-bottom-color: rgba(14, 20, 36, .1); }
 .day-bar .mark small { color: var(--ink-2); }
 .day-bar nav a { color: var(--ink-2); }
@@ -77,6 +77,10 @@ body.day :focus-visible { outline-color: var(--cobalt); }
 .repro { margin-top: 24px; display: grid; gap: 12px; max-width: 80ch; color: var(--ink-2); }
 .repro pre { margin: 0; padding: 16px 18px; border-radius: 12px; background: var(--ink); color: #DCE6F5; overflow-x: auto; font-size: 13.5px; line-height: 1.6; }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .92em; }
+/* Long file paths in prose must wrap, including in narrow Safari viewports. */
+.repro { grid-template-columns: minmax(0, 1fr); }
+.er p code, .claim dd code { overflow-wrap: anywhere; word-break: break-word; }
+.repro pre { max-width: 100%; min-width: 0; }
 .credits { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; color: var(--ink-2); }
 .credits p + p { margin-top: 12px; }
 @media (max-width: 760px) { .credits { grid-template-columns: 1fr; } }

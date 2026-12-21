@@ -35,13 +35,13 @@
 /* SVG marks: focus ring and hover */
 #callCharts svg.chart .mark, #callCharts svg.chart .cell { outline: none; }
 #callCharts svg.chart .mark .hit { stroke: transparent; stroke-width: 2.5; }
-#callCharts svg.chart .mark:hover .hit, #callCharts svg.chart .mark:focus-visible .hit { stroke: var(--cyan); }
+#callCharts svg.chart .mark:hover .hit, #callCharts svg.chart .mark:focus .hit { stroke: var(--cyan); }
 #callCharts .surface-light svg.chart .mark:hover .hit { stroke: var(--cobalt-ink); }
-#callCharts .surface-light svg.chart .mark:focus-visible { outline: 3px solid var(--cobalt-ink); }
-#callCharts .surface-light svg.chart .mark:focus-visible .hit { stroke: var(--cobalt-ink); }
+#callCharts .surface-light svg.chart .mark:focus { outline: 3px solid var(--cobalt-ink); }
+#callCharts .surface-light svg.chart .mark:focus .hit { stroke: var(--cobalt-ink); }
 #callCharts svg.chart .mark[role="button"] { cursor: pointer; }
 #callCharts svg.chart .cell:hover rect:first-child { stroke: var(--titanium); stroke-width: 2; stroke-dasharray: none; }
-#callCharts svg.chart .cell:focus-visible rect:first-child { stroke: var(--cyan); stroke-width: 3; stroke-dasharray: none; }
+#callCharts svg.chart .cell:focus rect:first-child { stroke: var(--cyan); stroke-width: 3; stroke-dasharray: none; }
 
 /* general-rate comparison */
 #callCharts .cc-general { font-size: 15px; color: var(--ink-2); max-width: 80ch; }

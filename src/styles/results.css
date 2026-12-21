@@ -85,11 +85,11 @@
 .res-plot .rc-headlab, .res-plot .rc-axlab, .res-plot .rc-headright, .res-plot .rc-axright { padding: 0; }
 .res-plot .rc-axcap { font-size: 13px; line-height: 1.35; color: #56627A; padding-top: 2px; }
 .res-plot .mark { outline: none; cursor: default; }
-.res-plot .mark:focus-visible { outline: none; }
+.res-plot .mark:focus { outline: none; }
 .res-plot .mark > rect:first-child { rx: 8px; }
-.res-plot .mark:focus-visible > rect:first-child { fill: rgba(35, 71, 196, .07); stroke: var(--cobalt-ink); stroke-width: 2.5px; }
+.res-plot .mark:focus > rect:first-child { fill: rgba(35, 71, 196, .07); stroke: var(--cobalt-ink); stroke-width: 2.5px; }
 .res-plot .mark:hover > rect:first-child { fill: rgba(14, 20, 36, .04); }
-.res-plot .mark:hover path, .res-plot .mark:focus-visible path { filter: brightness(.92); }
+.res-plot .mark:hover path, .res-plot .mark:focus path { filter: brightness(.92); }
 .res-plot .only-narrow { display: none; }
 @container (max-width: 759px) {
   .res-plot .rc.has-right { grid-template-columns: minmax(150px, 34%) minmax(0, 1fr) 0; }

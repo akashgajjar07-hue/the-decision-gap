@@ -7,9 +7,10 @@ import './styles/base.css';
 import './styles/site.css';
 import './styles/evidence.css';
 import ev from './data/evidence.json';
-import { $, $$, h } from './lib/dom';
+import { $, $$, h, installFocusIndicators } from './lib/dom';
 
 document.documentElement.classList.add('js');
+installFocusIndicators();
 const E = ev as any;
 const esc = (s: string) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

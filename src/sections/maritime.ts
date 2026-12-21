@@ -4,7 +4,7 @@
 // Every result number is read from the evidence file at runtime. The charts below this block
 // (carrier value, reliability, break-even) live in callcharts.ts.
 import ev from '../data/evidence.json';
-import { $, $$, fmt, segmented, table, reduceMotion } from '../lib/dom';
+import { $, $$, fmt, segmented, table, reduceMotion, observeLayout } from '../lib/dom';
 import { drawMap, shipSide, SHIPS, SHIP_BOXES, short, type Ship, type Route } from './maritime-map';
 
 const E = ev as any;
@@ -293,6 +293,6 @@ export function initSea() {
 
   renderAll();
   let rw = mapEl.clientWidth;
-  new ResizeObserver(() => { const w = mapEl.clientWidth; if (Math.abs(w - rw) > 24 || (w < 640) !== narrow) { rw = w; renderMap(); } }).observe(mapEl);
+  observeLayout(mapEl, () => { const w = mapEl.clientWidth; if (Math.abs(w - rw) > 24 || (w < 640) !== narrow) { rw = w; renderMap(); } });
   if (reduceMotion()) root.classList.add('still');
 }

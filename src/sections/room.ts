@@ -4,7 +4,7 @@
 // One Phone Call trust grid). Choices are hypothetical, stay in this page and are never stored or sent;
 // the record can be printed or saved as a local text file.
 import ev from '../data/evidence.json';
-import { $, $$, h, fmt, reduceMotion } from '../lib/dom';
+import { $, $$, h, fmt, reduceMotion, observeLayout } from '../lib/dom';
 import { scene, ICONS } from './room-scenes';
 
 const E = ev as any;
@@ -397,6 +397,6 @@ Outcome source: ${d.source} (simulated)
   }
 
   // re-draw the scene when it crosses the compact width (labels become numbered pins)
-  new ResizeObserver(() => { const w = $('#rmSvg', root).clientWidth; if (w && (w < 560) !== compact) drawScene(); }).observe($('#rmSvg', root));
+  observeLayout($('#rmSvg', root), () => { const w = $('#rmSvg', root).clientWidth; if (w && (w < 560) !== compact) drawScene(); });
   draw();
 }

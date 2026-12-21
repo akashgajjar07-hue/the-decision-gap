@@ -1,6 +1,6 @@
 // The warehouse teaching model (illustrative) and the lost-versus-late scenes.
 // The model itself lives in warehouse-model.ts; tests import it from here.
-import { $, segmented, reduceMotion } from '../lib/dom';
+import { $, segmented, reduceMotion, observeLayout } from '../lib/dom';
 import { simulate, TEACH, type Step, type Truth, type Rule } from './warehouse-model';
 import { WarehouseScene, UNIT } from './warehouse-scene';
 
@@ -124,10 +124,10 @@ export function initWarehouse() {
 
   const stageEl = $('#whScene', root);
   let scene = new WarehouseScene(stageEl, WOPTS);
-  new ResizeObserver(() => {
+  observeLayout(stageEl, () => {
     const narrow = stageEl.clientWidth < WOPTS.narrowBelow;
     if (narrow !== scene.narrow) { scene.destroy(); scene = new WarehouseScene(stageEl, WOPTS); render(); } else scene.relayout();
-  }).observe(stageEl);
+  });
   const slider = $<HTMLInputElement>('#whT', root);
   const playBtn = $<HTMLButtonElement>('#whPlay', root);
   const ticks = $('#whTicks', root), events = $('#whEvents', root), ledger = $('#whLedger', root), head = $('#whHead', root), live = $('#whLive', root), stage = $('#whScene', root);

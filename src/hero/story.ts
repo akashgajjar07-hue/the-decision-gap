@@ -51,6 +51,7 @@ export function initStory(): Story {
   const eq = q('#readEq'), bar = q('#readBar'), out = q('#out'), gapTxt = q('#gapTxt'), gapK = q('#gapK'), gapCta = q('#gapCta'), tB = q('#tB');
   const choices = Array.from(panel.querySelectorAll<HTMLButtonElement>('button[data-s]'));
   let state: HeroState = 'unknown', investigated = false;
+  let opener: HTMLButtonElement = node;
   const fns: ((e: StoryEvent, s: HeroState) => void)[] = [];
   const emit = (e: StoryEvent) => fns.forEach(f => { try { f(e, state); } catch (err) { console.error('hero story', err); } });
 
@@ -73,7 +74,8 @@ export function initStory(): Story {
     node.setAttribute('aria-expanded', 'true'); inv.setAttribute('aria-expanded', 'true');
     if (focus) (choices.find(b => b.getAttribute('aria-pressed') === 'true') ?? choices[0]).focus({ preventScroll: true });
   }
-  function investigate() {
+  function investigate(trigger: HTMLButtonElement = node) {
+    opener = trigger;
     investigated = true;
     open(true);
     render();
@@ -83,13 +85,15 @@ export function initStory(): Story {
     if (panel.hidden) return;
     panel.hidden = true;
     node.setAttribute('aria-expanded', 'false'); inv.setAttribute('aria-expanded', 'false');
-    const visible = getComputedStyle(node).display !== 'none' && node.offsetParent !== null;
-    (visible ? node : inv).focus({ preventScroll: true });
+    const visible = opener.getClientRects().length > 0 && getComputedStyle(opener).visibility !== 'hidden';
+    (visible ? opener : inv).focus({ preventScroll: true });
     emit('close');
   }
-  node.addEventListener('click', investigate);
-  inv.addEventListener('click', investigate);
+  node.addEventListener('click', () => investigate(node));
+  inv.addEventListener('click', () => investigate(inv));
   choices.forEach(b => b.addEventListener('click', () => {
+    // Safari may not focus a button on mouse click. Keep focus in the panel.
+    b.focus({ preventScroll: true });
     const s = b.dataset.s as HeroState;
     investigated = true;
     if (s !== state) { state = s; render(); emit('state'); } else render();
@@ -102,7 +106,7 @@ export function initStory(): Story {
     const n = choices[(i + (e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : choices.length - 1)) % choices.length];
     n.focus(); n.click();
   });
-  root.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  root.addEventListener('keydown', e => { if (e.key === 'Escape' && !panel.hidden) { e.preventDefault(); e.stopPropagation(); close(); } });
   render();
   return {
     get state() { return state; },

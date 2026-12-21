@@ -52,17 +52,26 @@ npm run preview                            # open http://localhost:4173/ ; press
 Optional full browser QA (downloads test browsers once, about 300 MB):
 
 ```bash
-npx playwright install chromium webkit
+npx playwright install webkit
 npm run preview &                          # leave running in the background
-npm run qa:all                             # Chromium: QA, figure audit, stress, scroll, visual
+# macOS QA uses installed Google Chrome, headed with its native graphics stack.
+npm run qa
+npm run qa:figures
+npm run qa:stress
+SHOTS=0 npm run qa:scroll
+npm run qa:visual:capture                  # open qa/out/visual/review.html, review every capture
+# Only approve if the comparison is visually correct:
+npm run qa:visual:approve
+npm run qa:visual
 BROWSER=webkit npm run qa                  # Safari's engine (WebKit)
 BROWSER=webkit npm run qa:figures
 BROWSER=webkit npm run qa:stress
-UPDATE=1 BROWSER=webkit npm run qa:visual  # first WebKit run: write references, then look at qa/visual-baseline/webkit/
+BROWSER=webkit npm run qa:visual:capture   # optional separate WebKit visual review
+# After reviewing its captures: BROWSER=webkit npm run qa:visual:approve
 kill %1                                    # stop the background preview
 ```
 
-Visual references are machine-specific: the Chromium set in `qa/visual-baseline/chromium/` was approved on Linux and will differ on a Mac (fonts render differently). On your Mac, run `npm run qa:visual:approve` once, look at the images, then use `npm run qa:visual` after future changes.
+Visual references are machine-specific: the Chromium set in `qa/visual-baseline/chromium/` was approved on Linux and will differ on a Mac (fonts render differently). On your Mac, capture and review first; approve only after inspection. The local browser-version-specific reference directory is ignored by Git. Use `npm run qa:visual` on future changes; never overwrite the Linux references just to make a Mac test green.
 
 ## 5. Create the GitHub repository (in the browser)
 

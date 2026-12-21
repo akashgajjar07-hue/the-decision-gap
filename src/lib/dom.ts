@@ -92,3 +92,69 @@ export function cropToContent(s: SVGSVGElement, pad = 16) {
   const b = s.getBBox();
   s.setAttribute('viewBox', `${b.x - pad} ${b.y - pad} ${b.width + 2 * pad} ${b.height + 2 * pad}`);
 }
+
+/** Render outside ResizeObserver delivery, preventing synchronous geometry feedback in WebKit.
+ * Coalesces notifications while retaining the caller's width/breakpoint checks.
+ */
+export function observeLayout(target: Element, layout: () => void) {
+  let frame = 0;
+  const observer = new ResizeObserver(() => {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (target.isConnected) layout();
+    });
+  });
+  observer.observe(target);
+  return { disconnect() { observer.disconnect(); cancelAnimationFrame(frame); frame = 0; } };
+}
+
+
+/** Draw an actual focus indicator, including for SVG groups in WebKit where
+ * native SVG outlines and :focus-visible can be missing. No layout changes. */
+export function installFocusIndicators() {
+  let active: Element | null = null;
+  let rings: SVGElement[] = [];
+  const clear = () => {
+    active?.removeAttribute('data-dg-focus');
+    rings.forEach(r => r.remove());
+    rings = [];
+    active = null;
+  };
+  const show = (el: Element | null) => {
+    if (el === active) return;
+    clear();
+    if (!el || el === document.body || el === document.documentElement) return;
+    active = el;
+    if (el instanceof HTMLElement) {
+      el.setAttribute('data-dg-focus', 'html');
+    } else if (el instanceof SVGGElement) {
+      // Work in the group's own coordinate system; this follows chart transforms.
+      const b = el.getBBox();
+      if (!b.width || !b.height) return;
+      const light = !!el.closest('.res-plot,.surface-light,body.day');
+      const addRing = (color: string, width: number) => {
+        const r = svg('rect', {
+          x: b.x - 1, y: b.y - 1, width: b.width + 2, height: b.height + 2,
+          rx: 4, 'aria-hidden': 'true', 'pointer-events': 'none',
+          class: 'dg-svg-focus-ring',
+        }, el);
+        // Explicit paint is more reliable than styling a focused <g> itself.
+        r.style.setProperty('fill', 'none', 'important');
+        r.style.setProperty('stroke', color, 'important');
+        r.style.setProperty('stroke-width', String(width), 'important');
+        r.style.setProperty('stroke-dasharray', 'none', 'important');
+        r.style.setProperty('vector-effect', 'non-scaling-stroke');
+        rings.push(r);
+      };
+      addRing(light ? '#ffffff' : '#04070f', 5);
+      addRing(light ? '#2347c4' : '#6de3f9', 3);
+    }
+  };
+  document.addEventListener('focus', e => show(e.target instanceof Element ? e.target : null), true);
+  document.addEventListener('blur', e => { if (e.target === active) clear(); }, true);
+  // Also synchronize after the browser's native Tab navigation.
+  document.addEventListener('keyup', e => {
+    if (e.key === 'Tab') show(document.activeElement);
+  }, true);
+}

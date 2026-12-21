@@ -1,6 +1,6 @@
 // Hand-built, accessible SVG charts. Thin marks, direct labels, recessive axes,
 // a hover/focus tooltip on every mark, and one axis per chart.
-import { svg, text, h } from './dom';
+import { svg, text, h, observeLayout } from './dom';
 
 export const C = {
   text: '#E3EBF4', muted: '#A9B6CC', faint: '#7D8BA6', grid: 'rgba(227,235,244,.10)', axis: 'rgba(227,235,244,.28)',
@@ -45,7 +45,7 @@ export function mount(host: HTMLElement, draw: (w: number) => SVGElement) {
   };
   render();
   let last = host.clientWidth;
-  new ResizeObserver(() => { if (Math.abs(host.clientWidth - last) > 4) { last = host.clientWidth; render(); } }).observe(host);
+  observeLayout(host, () => { if (Math.abs(host.clientWidth - last) > 4) { last = host.clientWidth; render(); } });
   return render;
 }
 const scale = (d0: number, d1: number, r0: number, r1: number) => (v: number) => r0 + ((v - d0) / (d1 - d0)) * (r1 - r0);

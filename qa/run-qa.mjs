@@ -24,6 +24,51 @@ async function page(opts = {}) {
 }
 const scrollAll = p => p.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise(r => setTimeout(r, 40)); } scrollTo(0, 0); });
 
+async function keyboardQA() {
+  const p = await page({ reducedMotion: 'reduce' });
+  await p.goto(BASE + '?poster', { waitUntil: 'networkidle' });
+  const seen = new Set(); const noRing = [];
+  for (let i = 0; i < 140; i++) {
+    await p.keyboard.press('Tab');
+    // Let the native focus event and style/layout settle before reading paint.
+    const info = await p.evaluate(async () => {
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      const a = document.activeElement;
+      if (!a || a === document.body) return null;
+      const cs = getComputedStyle(a);
+      const visibleOutline = cs.outlineStyle !== 'none' && cs.outlineStyle !== 'hidden' && parseFloat(cs.outlineWidth) >= 2;
+      let ring = visibleOutline || cs.boxShadow !== 'none';
+      if (a instanceof SVGGElement) {
+        // Inspect a genuinely painted focus outline, not an incidental chart stroke.
+        ring = [...a.querySelectorAll('.dg-svg-focus-ring')].some(n => {
+          const c = getComputedStyle(n), b = n.getBoundingClientRect();
+          return ['rgb(109,227,249)', 'rgb(35,71,196)'].includes(c.stroke.replace(/\s/g, '')) &&
+            parseFloat(c.strokeWidth) >= 2 && c.visibility === 'visible' &&
+            parseFloat(c.strokeOpacity) > 0 && b.width > 0 && b.height > 0;
+        });
+      }
+      return { ring, id: a.id || a.getAttribute('class') || a.tagName,
+        text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 50),
+        outline: cs.outline, shadow: cs.boxShadow, tag: a.tagName,
+        marker: a.getAttribute('data-dg-focus'), svgRings: a.querySelectorAll('.dg-svg-focus-ring').length };
+    });
+    if (!info) continue;
+    seen.add(info.text);
+    if (!info.ring) noRing.push(info);
+  }
+  check('keyboard: 140 tab stops reached without a trap', seen.size > 40, `${seen.size} distinct stops`);
+  check('keyboard: every stop shows a focus ring', noRing.length === 0, noRing.length ? JSON.stringify(noRing) : '');
+  await p.keyboard.press('Shift+Tab');
+  await p.context().close();
+}
+
+if (process.env.QA_KEYBOARD_ONLY === '1') {
+  await keyboardQA();
+  await browser.close();
+  writeFileSync(OUT + 'keyboard-report-' + NAME + '.json', JSON.stringify(report, null, 2));
+  process.exit(report.checks.every(c => c.ok) ? 0 : 1);
+}
+
 // 1. widths: overflow, console, screenshots
 for (const url of ['', 'evidence.html']) {
   for (const w of [320, 390, 768, 1024, 1440, 1920]) {
@@ -41,9 +86,12 @@ for (const url of ['', 'evidence.html']) {
 // 2. 3D hero in a real WebGL context
 {
   const p = await page();
-  await p.goto(BASE, { waitUntil: 'networkidle' }); await p.waitForTimeout(5000);
+  await p.goto(BASE, { waitUntil: 'networkidle' });
+  // A real renderer can take longer than five seconds to initialize, especially after a cold start.
+  await p.waitForFunction(() => document.querySelector('.hero')?.classList.contains('gl-on') && !!window.__dg?.ready, null, { timeout: 30000 }).catch(() => {});
   const on = await p.evaluate(() => document.querySelector('.hero')?.classList.contains('gl-on') && !!window.__dg?.ready);
   check('hero: WebGL scene starts and replaces the poster', !!on);
+  if (!on) { await browser.close(); writeFileSync(OUT + 'qa-report-' + NAME + '.json', JSON.stringify(report, null, 2)); throw new Error('WebGL did not initialize; inspect browser graphics support before publishing.'); }
   // labels follow 3D points while the scene moves, so pause motion first (as a reader would to click a moving label)
   await p.click('#pause'); await p.waitForTimeout(300);
   check('hero: "Pause motion" stops the scene', await p.evaluate(() => document.querySelector('#pause').getAttribute('aria-pressed') === 'true'));
@@ -58,6 +106,10 @@ for (const url of ['', 'evidence.html']) {
   check('hero: "Confirmed arriving" shows 420 against 220 if reordered', /420/.test(arr) && /220/.test(arr), arr.trim().slice(0, 90));
   await p.keyboard.press('Escape'); await p.waitForTimeout(200);
   check('hero: Escape closes the answers and returns focus', await p.evaluate(() => document.querySelector('#panel').hidden && document.activeElement?.id === 'tGap'));
+  await p.click('#invBtn');
+  await p.click('#panel [data-s="unknown"]');
+  await p.keyboard.press('Escape');
+  check('hero: Escape also returns focus to the readout trigger', await p.evaluate(() => document.querySelector('#panel').hidden && document.activeElement?.id === 'invBtn'));
   // the old hero bound its lens handler to every .seg button on the page and printed "undefined"
   for (const sel of ['#fig3Seg button', '#wh .seg button', '#seaPlan button', '#callCharts .seg button']) { const b = p.locator(sel).first(); if (await b.count()) { await b.scrollIntoViewIfNeeded(); await b.click(); } }
   check('hero: no "undefined" text after using toggles elsewhere', await p.evaluate(() => !/undefined/.test(document.querySelector('#top').innerText) && !/\bundefined\b/.test(document.querySelector('main').innerText)));
@@ -118,21 +170,8 @@ for (const url of ['', 'evidence.html']) {
   await p.context().close();
 }
 
-// 4. keyboard: every focusable shows a visible focus ring; order reaches main controls
-{
-  const p = await page({ reducedMotion: 'reduce' });
-  await p.goto(BASE + '?poster', { waitUntil: 'networkidle' });
-  const seen = new Set(); let noRing = [];
-  for (let i = 0; i < 140; i++) {
-    await p.keyboard.press('Tab');
-    const info = await p.evaluate(() => { const a = document.activeElement; if (!a || a === document.body) return null; const cs = getComputedStyle(a); let ring = (cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2) || cs.boxShadow !== 'none'; if (!ring && a instanceof SVGElement) ring = [a, ...a.querySelectorAll('*')].some(n => { const c = getComputedStyle(n); return ['rgb(109, 227, 249)', 'rgb(35, 71, 196)'].includes(c.stroke) && parseFloat(c.strokeWidth) >= 2; /* cyan on dark, cobalt ink on light chart surfaces */ }); return { id: a.id || a.className?.baseVal || a.className || a.tagName, ring, text: (a.textContent || a.getAttribute('aria-label') || '').trim().slice(0, 30) }; });
-    if (!info) continue; seen.add(info.text); if (!info.ring) noRing.push(info.text || info.id);
-  }
-  check('keyboard: 140 tab stops reached without a trap', seen.size > 40, `${seen.size} distinct stops`);
-  check('keyboard: every stop shows a focus ring', noRing.length === 0, [...new Set(noRing)].slice(0, 6).join(' | '));
-  await p.keyboard.press('Shift+Tab');
-  await p.context().close();
-}
+// 4. keyboard: visible focus and traversal
+await keyboardQA();
 
 // 5. reduced motion: no infinite animations running
 {
