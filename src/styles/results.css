@@ -42,7 +42,7 @@
 #resultsLead .ev.conf { color: #1E7A52; }
 /* pictogram fill-in (only when motion is allowed and the card scrolls into view) */
 #resultsLead.armed .pic.on { opacity: .12; }
-#resultsLead.armed.play .pic.on { animation: rl-in .5s var(--ease-out) var(--d, 0ms) both; }
+#resultsLead.armed.rl-play .pic.on { animation: rl-in .5s var(--ease-out) var(--d, 0ms) both; }
 @keyframes rl-in { from { opacity: .12; transform: translateY(1.5px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { #resultsLead.armed .pic.on { opacity: 1; animation: none; } }
 @media (max-width: 760px) {

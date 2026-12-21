@@ -68,7 +68,7 @@ export function initExp1Charts() {
     $('#rlPicB').appendChild(pictogram(b.fill, { served: L.gain, missed: L.loss, label: 'Overdue rule: ' + label(b), animate }));
     if (animate && 'IntersectionObserver' in window) {
       host.classList.add('armed');
-      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { host.classList.add('play'); io.disconnect(); } }), { threshold: 0.3 });
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { host.classList.add('rl-play'); io.disconnect(); } }), { threshold: 0.3 });
       io.observe(host);
     }
   }
