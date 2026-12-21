@@ -78,7 +78,7 @@ export class WarehouseScene {
   destroy() { this.root.remove(); this.list.remove(); }
 
   /** y of a truck's front bumper, d periods from the dock (d = 0: docked). */
-  yFor(d: number) { return d <= 0 ? -.12 : -3.05 - (d - 1) * 2.75; }
+  yFor(d: number) { return d <= 0 ? -.12 : -3.75 - (d - 1) * 3.4; } // a truck is about 2.7 long: leave a clear gap between trucks queued in one lane
 
   // ---------- helpers ----------
   private pct(x: number, y: number, z: number) {
@@ -116,6 +116,7 @@ export class WarehouseScene {
   private setSlot(sl: Slot, k: Kind) {
     if (sl.kind === k) return;
     sl.kind = k;
+    sl.g.dataset.k = k;
     sl.g.classList.toggle('on', k !== 'none');
     if (k === 'none') return; // keep the last look while it fades out
     const F = FACE[k];
@@ -299,6 +300,8 @@ export class WarehouseScene {
     tg.classList.add('wx-trayc');
 
     for (const k of CALL_ORDER) this.call(k);
+    // zone tags let the figure audit (qa/figures.mjs) count cartons per zone against the simulation
+    ([['rack', this.rack], ['over', this.over], ['lane', this.lane], ['tray', this.tray]] as [string, Slot[]][]).forEach(([z, arr]) => arr.forEach(sl => { sl.g.dataset.z = z; }));
   }
 
   private makeTruck(lane: 'A' | 'B'): Truck {
@@ -382,6 +385,14 @@ export class WarehouseScene {
         requestAnimationFrame(() => requestAnimationFrame(() => { t2.g.classList.remove('enter'); this.placeTruck(t2, y); }));
       } else this.placeTruck(tr, y);
       tr.g.dataset.s = sp.state;
+      tr.g.dataset.d = String(sp.d);
+    }
+    // nearer trucks (smaller d) are drawn last so they sit in front of the ones further up the road
+    for (const lane of ['A', 'B'] as const) {
+      const host = this.laneG[lane];
+      [...host.children].filter(c => (c as HTMLElement).dataset?.d !== undefined)
+        .sort((a, b) => +(b as HTMLElement).dataset.d! - +(a as HTMLElement).dataset.d!)
+        .forEach(c => host.appendChild(c));
     }
     const lostNow = !!o1 && truth === 'lost' && st.t > o1.due;
     this.farDim.setAttribute('opacity', lostNow ? '.6' : '0');
