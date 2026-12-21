@@ -118,7 +118,7 @@ export function initWarehouse() {
       <div class="prose">
         <p>Demand is ${TEACH.D} units every period. At the end of each period the plan adds what is on the shelf to what it counts as on order (the <strong>inventory position</strong>) and orders the gap to a target of ${TEACH.TARGET}. Every new order takes ${TEACH.LEAD} periods. Each carton in the drawing is ${UNIT} units.</p>
         <p>A 200-unit order is open at the start, promised for period ${TEACH.O1_DUE}. With the overdue rule, the plan stops counting an order when it is <strong>more than one period overdue</strong>: still counted in period 3, no longer counted from period 4. “Stops counting” means only that the order is left out of the inventory position. The goods may still exist and may still arrive; nothing is destroyed or written off in the accounts.</p>
-        <p>The model is simplified on purpose to show the mechanism. It is not the experiment’s simulator, and its numbers are not results. The experiment’s results follow below.</p>
+        <p>The model is simplified on purpose to show the mechanism. It is not the experiment’s simulator, and its numbers are not results. It has no shelf capacity limit: the drawn rack holds 12 cartons (240 units) and any extra stock is drawn on the floor. It runs 11 periods with one fixed demand; the experiments ran 50 periods per problem over 1,000 demand paths built from 40 demand-pattern variants, so its periods and totals cannot be compared with the experiment’s. The experiment’s results follow below.</p>
       </div>
     </details>`;
 

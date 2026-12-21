@@ -130,7 +130,7 @@ const D: Dilemma[] = [
           <i class="axis"></i>${beAll.map(v => `<i class="dot ${v === be.break_even ? 'this' : ''}" style="left:${x(v)}%"></i>`).join('')}
           <em style="left:0">50%</em><em style="left:100%">100%</em><b style="left:${x(be.break_even)}%">this setting ≈ ${pctR(be.break_even)}</b></div>
           <p>Here a believed answer stops paying below about ${pctR(be.break_even)} true reliability. Across the 18 tested settings that point ranged from <span data-check="E2-04">${pctR(lo)} to ${pctR(hi)}</span>: there is no universal threshold.</p>`; },
-        rail: () => `Stops paying below ≈ ${pctR(be.break_even)} here` },
+        rail: () => `Acted on as certain, it loses money below ≈ ${pctR(be.break_even)} here` },
     ],
     instrument: st => {
       const asked = (st.second ?? st.first) === 'ask', known = st.opened.has('real'), t = +st.p.truth;

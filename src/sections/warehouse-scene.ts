@@ -403,7 +403,7 @@ export class WarehouseScene {
     const o1Over = !!o1 && o1.counted && st.t > due;
     this.setCall('plan', this.root.classList.contains('compact') && !this.narrow ? [12.9, 4.4, 1.0] : [11.25, 3.4, 2.0], nar ? 'Plan counts as on order' : 'The plan counts as on order', `${st.counted} units`, o1Over ? 'warn' : 'plan', `so it orders ${st.order} now`);
     this.setCall('tray', nTray ? [11.6, 7.3, 0] : null, nar ? 'No longer counted' : 'Removed from the plan’s count · the goods may still exist', `${nTray * UNIT} units`, 'struck');
-    this.setCall('over', ovN ? [2.6, 3.0, 1.1] : null, 'Over the shelf’s capacity', `${ovN * UNIT} units`, 'bad');
+    this.setCall('over', ovN ? [2.6, 3.0, 1.1] : null, 'Rack full: extra stock on the floor', `${ovN * UNIT} units`, 'bad');
     if (o1) {
       const late = st.t - o1.due;
       const lab = st.t <= o1.due ? `Order of ${o1.q} · promised for period ${o1.due}` : `Order of ${o1.q} · ${late} period${late > 1 ? 's' : ''} overdue`;

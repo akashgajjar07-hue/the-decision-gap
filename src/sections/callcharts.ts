@@ -279,10 +279,10 @@ export function initCallCharts() {
     }).join('');
     const over = Math.max(0, nb - nt), under = Math.max(0, nt - nb);
     const el = $('#ccDots');
-    el.innerHTML = `<div class="dr"><span>Planner assumes <b>${nb} of 20</b> answers are right</span><div class="dd">${row(nb, nt, 'bel')}</div></div>
-      <div class="dr"><span>Actually <b>${nt} of 20</b> are right</span><div class="dd">${row(nt, nb, 'act')}</div></div>
-      <p class="dk"><span><i class="d ok"></i>right</span><span><i class="d no"></i>wrong</span>${over ? `<span><i class="d over"></i>${over} trusted but wrong</span>` : ''}${under ? `<span><i class="d under"></i>${under} right but doubted</span>` : ''}</p>`;
-    el.setAttribute('aria-label', `Out of 20 answers, the planner assumes ${nb} are right; actually ${nt} are right.${over ? ` ${over} are trusted but wrong.` : ''}${under ? ` ${under} are right but doubted.` : ''}`);
+    el.innerHTML = `<p class="dk-h">Illustration: what each reliability means out of 20 answers</p><div class="dr"><span>Planner expects <b>${nb} of 20</b> to be right</span><div class="dd">${row(nb, nt, 'bel')}</div></div>
+      <div class="dr"><span>On average <b>${nt} of 20</b> are right</span><div class="dd">${row(nt, nb, 'act')}</div></div>
+      <p class="dk"><span><i class="d ok"></i>right</span><span><i class="d no"></i>wrong</span>${over ? `<span><i class="d over"></i>${over} fewer right than expected</span>` : ''}${under ? `<span><i class="d under"></i>${under} more right than expected</span>` : ''}</p>`;
+    el.setAttribute('aria-label', `Illustration out of 20 answers: the planner expects ${nb} to be right; on average ${nt} are right.${over ? ` That is ${over} fewer right answers than expected. The illustration does not identify which answers are wrong.` : ''}${under ? ` That is ${under} more right answers than expected.` : ''}`);
   };
   const renderTool = () => {
     const c = cellOf(st.b, st.t);
@@ -294,14 +294,14 @@ export function initCallCharts() {
     const big = sg === 'neg' ? F.aed(-net) : (sg === 'zero' ? '≈ ' : '') + F.aedSigned(net);
     const ivl = sg === 'neg' ? `95% interval ${F.aed(-hi)} to ${F.aed(-lo)} extra, simulation noise only` : `95% interval ${F.aedSigned(lo)} to ${F.aedSigned(hi)}, simulation noise only`;
     $('#ccResult').innerHTML = `<span>${word}</span><b class="num ${sg}">${big}</b><small>${ivl}</small>`;
-    $('#cellRead').innerHTML = `<span class="eq"><span>Model value (tested)</span><b>${F.aedSigned(c.value)}</b></span><span class="op" aria-label="minus">−</span><span class="eq"><span>Cost of asking (your entry)</span><b>${F.aed(st.cost)}</b></span><span class="op" aria-label="equals">=</span><span class="eq"><span>Result (derived)</span><b class="${sg}">${F.aedSigned(net)}</b></span>`;
+    $('#cellRead').innerHTML = `<span class="eq"><span>Value of acting on the answer, before the cost of asking (tested)</span><b>${F.aedSigned(c.value)}</b></span><span class="op" aria-label="minus">−</span><span class="eq"><span>Cost of asking (your entry)</span><b>${F.aed(st.cost)}</b></span><span class="op" aria-label="equals">=</span><span class="eq"><span>Net value after the cost of asking (derived)</span><b class="${sg}">${F.aedSigned(net)}</b></span>`;
     let why: string;
     if (Math.abs(c.value) < 1 && c.ci < 1) why = `At this belief the planner never acts on the answer, so the answer changes nothing${st.cost ? ' and only the cost of asking remains' : ''}.`;
     else if (st.b > st.t) why = 'The planner trusts the answer more than it deserves, so it acts on wrong answers as if they were right.';
     else if (st.b < st.t) why = 'The planner doubts a good answer, so it leaves part of the value unused. Safer, but wasteful.';
     else why = 'Belief matches reality: the answer is used at its true worth.';
     const beRow = be.find(b => b.case === st.cs && near(b.q, st.q) && b.ship === st.ship);
-    if (beRow) why += ` In this setting, an answer acted on as certain stops losing money at about ${(beRow.break_even * 100).toFixed(1)}% actual reliability (interpolated).`;
+    if (beRow) why += ` Break-even for this setting: an answer acted on as certain (believed 100%) stops losing money once it is right about ${(beRow.break_even * 100).toFixed(1)}% of the time or more; this applies to this ship line and setting only (interpolated).`;
     $('#ccWhy').textContent = why;
     $('#ccSetting').innerHTML = `Setting: <b>ship line ${nm(st.ship)}</b> · Case ${st.cs} · ${P(st.q)} refusal <span>(change it in the full grid below)</span>`;
   };
