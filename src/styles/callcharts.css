@@ -106,7 +106,7 @@
 /* break-even */
 #callCharts .cc-break { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(20px, 4vw, 48px); align-items: center; }
 #callCharts .cc-break-num { display: grid; gap: 10px; }
-#callCharts .cc-break-num .big { font-size: clamp(44px, 6vw, 76px); color: var(--amber-ink); white-space: nowrap; }
+#callCharts .cc-break-num .big { font-size: clamp(40px, 5vw, 76px); color: var(--amber-ink); white-space: nowrap; }
 #callCharts .cc-break-num p:last-child { font-size: 15.5px; max-width: 40ch; }
 #callCharts .cc-range { display: grid; gap: 6px; }
 #callCharts .cc-method { display: grid; gap: 12px; padding: 4px 0 8px; font-size: 14.5px; color: var(--muted); max-width: 75ch; }

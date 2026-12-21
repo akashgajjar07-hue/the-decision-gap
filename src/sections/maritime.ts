@@ -235,7 +235,7 @@ export function initSea() {
         <tr tabindex="0" data-grp="fixed"><th scope="row"><b class="kk">K6</b></th><td colspan="3">Already inside the Gulf; the strait does not stop it.</td></tr>
         <tr tabindex="0" data-grp="fixed"><th scope="row"><b class="kk">K7</b></th><td colspan="3">Landed at Khor Fakkan by its own carrier; it takes 1 of the ${SLOTS_TOTAL} truck slots.</td></tr></tbody>
       <tbody class="air"><tr class="grp"><th scope="colgroup" colspan="4">Air freight in the plan</th></tr>
-        <tr tabindex="0" data-grp="air"><th scope="row"><b class="kk ic" aria-label="By air">${ICON.plane}</b></th><td colspan="3"><b class="num">${int(plan.air.drill)}</b> drill kits · <b class="num">${int(plan.air.led)}</b> LED panels flown in</td></tr></tbody>`;
+        <tr tabindex="0" data-grp="air"><th scope="row"><b class="kk ic" role="img" aria-label="By air">${ICON.plane}</b></th><td colspan="3"><b class="num">${int(plan.air.drill)}</b> drill kits · <b class="num">${int(plan.air.led)}</b> LED panels flown in</td></tr></tbody>`;
     $$<HTMLElement>('tr[data-ship]', ledger).forEach(tr => bindHl(tr, tr.dataset.ship!));
     $$<HTMLElement>('tr[data-grp]', ledger).forEach(tr => bindHl(tr, tr.dataset.grp!));
     slotsEl.innerHTML = `<b>Khor Fakkan truck slots:</b> ${SLOTS_TOTAL} in all; K7 takes 1, leaving ${SLOTS.B} for K1 to K5. The plan without asking books ${divAll.length} (${list(divAll)}).` +

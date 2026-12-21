@@ -143,3 +143,5 @@
 .res-plot .rc-lab small.rc-ci { font-variant-numeric: tabular-nums; color: #56627A; }
 .res-fig table.data tbody th[scope="row"], .res-fig table.data thead th:first-child { min-width: 160px; }
 .res-plot .rc-svg text.rc-val { font-family: var(--text); }
+/* 320 px phones: keep the two big percentages inside their cards (21 Dec audit). */
+@media (max-width: 380px) { #resultsLead .rl-num .big { font-size: 27px; } }

@@ -7,17 +7,24 @@ npm run build
 npm run preview            # serves dist/ at http://localhost:4173
 ```
 
-Then, in a second terminal:
+Then, in a second terminal (once: `npx playwright install chromium webkit`):
 
 | Command | What it does |
 |---|---|
-| `npm run qa` | The full check (52 checks): layout at 320, 390, 768, 1024, 1440 and 1920 px on both pages, console errors, the WebGL hero and its controls, chart values and interactions, Decision Room flow, keyboard (tab stops, focus ring, no trap), reduced motion, axe WCAG A/AA, internal links and downloads, performance on a 10 Mbit/s profile, print to PDF. Writes `qa/out/qa-report.json` and screenshots. |
-| `node qa/sections.mjs` | One screenshot per section at 1440 and 390 px, for reviewing by eye. Use these rather than the full-page screenshots, which Chromium repeats past about 16,000 px. |
-| `node qa/hero-shots.mjs` | The live 3D hero, with the character plates loaded, at 1440×900, 1280×720, 1024×768, 768×1024 and 390×844. |
-| `node qa/poster.mjs` | Renders the hero stills used before WebGL starts, for desktop and phones, once both character plates have loaded. The file header has the command that saves them as `public/hero-poster.jpg` and `public/hero-poster-mobile.jpg`. |
+| `npm run qa` | 55 checks: layout at 320, 390, 768, 1024, 1440 and 1920 px on both pages, console errors, the WebGL hero and its controls, chart values and interactions, Decision Room flow, keyboard (tab stops, focus ring, no trap), reduced motion, axe WCAG A/AA, internal links and downloads; on Chromium also performance on a 10 Mbit/s profile and print to PDF. Writes `qa/out/qa-report-<browser>.json` and `qa/out/runtime-checks.json` (run `npm test` afterwards to compare those numbers with the evidence). |
+| `npm run qa:figures` | Exhaustive figure audit, 621 checks: every warehouse state, lost-versus-late stage, carrier value, reliability state, break-even setting, Decision Room branch, project card and maritime plan. Run `npm test` first (it writes the expected warehouse values). |
+| `npm run qa:stress` | Resizing, repeated clicks, text zoom 200%, browser zoom 200%, and the site served under a GitHub Pages sub-path. |
+| `npm run qa:scroll` | Scrolls the whole page down and up with motion on, at several widths, and flags anything collapsed, overlapping or overflowing. `SHOTS=0` skips screenshots; `WIDTHS=1440,390` chooses widths. |
+| `npm run qa:visual` | Compares 18 views at 1440, 768 and 390 px with the approved references in `qa/visual-baseline/<browser>/` (0.5% pixel threshold; diffs in `qa/out/visual/`). |
+| `npm run qa:visual:approve` | Writes new references. Look at them before committing. |
+| `node qa/sections.mjs` | One screenshot per section at 1440 and 390 px, for review by eye. |
+| `node qa/hero-shots.mjs` | The live Two Minds hero at several sizes, with interaction checks. |
+| `node qa/poster.mjs` | Renders the still images used before or instead of WebGL (instructions in the file header). |
 
-Playwright 1.49 is pinned. On a normal machine `npx playwright install chromium` provides the browser. Where that download is blocked, any Chromium 131 works: set `CHROME=/path/to/chrome` before the command.
+Choose the engine with `BROWSER=chromium` (default) or `BROWSER=webkit` (for `qa`, `qa:figures`, `qa:stress`, `qa:scroll` and `qa:visual`). Playwright 1.49.1 is pinned. Where its browser download is blocked, any Chromium 131 works: set `CHROME=/path/to/chrome`. To test a published copy, set `BASE=https://…/`.
 
-WebGL in headless Chromium uses software rendering (SwiftShader), so these scripts prove the scene works, not how fast it runs on a real graphics card.
+Visual references are specific to the machine and engine: the committed Chromium set was approved on Linux. On a Mac, approve your own set once after looking at it.
 
-Not covered here: Safari or WebKit, a real iPhone or Android phone, frame rate on a real GPU, screen readers, and whether external links are live.
+WebGL in headless browsers uses software rendering, so these scripts prove the scene works, not how fast it runs on a real graphics card.
+
+Not covered here: real Safari on a Mac or iPhone, an Android phone, frame rate on a real GPU, screen readers (VoiceOver, NVDA), and whether external links are live.
