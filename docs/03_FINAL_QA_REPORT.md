@@ -57,7 +57,7 @@ The 20 Dec motion-on scroll captures that show the collapse in context are in `s
 
 ## 5. Clean-checkout and deployment checks
 
-From a fresh copy of the repository: `npm ci`, `npm test`, `npm run build` all pass; `npm run data` reproduces the committed evidence file with no difference; the approved research files match their SHA-256 checksums. The stress test serves `dist/` under `/the-decision-gap/` (the GitHub Pages path) and loads every page, asset and download. The workflow file `.github/workflows/deploy.yml` was checked for syntax and steps but has **not run on GitHub** (nothing was pushed).
+From a fresh clone of the final commit: `npm ci`, `npm test` (61 passed, 1 skipped: the runtime-number test waits for `npm run qa` output), `npm run build` all pass; `npm run data` reproduces the committed evidence file with no difference; the approved research files match their SHA-256 checksums. The stress test serves `dist/` under `/the-decision-gap/` (the GitHub Pages path) and loads every page, asset and download. The workflow file `.github/workflows/deploy.yml` was checked for syntax and steps but has **not run on GitHub** (nothing was pushed).
 
 ## 6. Manual testing record
 
