@@ -1,5 +1,7 @@
 # 06 · Implementation and QA handover
 
+> **Historical record (20 December 2026). Some documents it lists are no longer in the public repository.** Current status: published. Website: https://akashgajjar07-hue.github.io/the-decision-gap/ · Repository: https://github.com/akashgajjar07-hue/the-decision-gap
+
 Project 08 — The Decision Gap. Owner: Akash Gajjar. Built Dec 20, 2026 as a private preview. Nothing has been published or pushed, and none of the seven earlier projects or the personal site was changed.
 
 ## 1. What was built

@@ -17,6 +17,6 @@
 **Skills shown**
 Inventory policy (order-up-to, inventory position, open purchase orders) · value-of-information analysis · simulation design and paired statistical testing · reproducibility and audit trails · Python, TypeScript, Excel modelling · data visualisation and accessibility · clear communication of uncertainty.
 
-**How to read the results.** All findings are from simulations and published research, labelled by evidence type. No real company data and no human participants. AI tools assisted with research, coding and testing under Akash's direction.
+**How to read the results.** All findings are from simulations and published research, labelled by evidence type. No real company data and no human participants; nothing here measures UAE operations. Intervals apply only to the demand patterns and assumptions used, and the protocol was recorded internally, not externally preregistered. AI tools assisted with research, coding and testing under Akash's direction.
 
-**Links.** Website: *(private preview; link added on publication)* · Code and evidence: *(repository link added on publication)* · All projects: https://github.com/akashgajjar07-hue
+**Links.** Website: https://akashgajjar07-hue.github.io/the-decision-gap/ · Code and evidence: https://github.com/akashgajjar07-hue/the-decision-gap · All projects: https://github.com/akashgajjar07-hue

@@ -1,5 +1,7 @@
 # 04 · Research integrity report
 
+> **Written before publication (21 December 2026).** Current status: published. Website: https://akashgajjar07-hue.github.io/the-decision-gap/ · Repository: https://github.com/akashgajjar07-hue/the-decision-gap
+
 Date: 21 December 2026 · Release candidate 1.0.0-rc.1
 
 This report says where every number on the website comes from, how it was checked, what was corrected after Akash approved the research, and what the website must not be read as claiming.

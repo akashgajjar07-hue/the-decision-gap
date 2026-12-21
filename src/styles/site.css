@@ -27,6 +27,13 @@
 .eyebrow { font-size: 14px; color: var(--muted); letter-spacing: .01em; display: inline-flex; align-items: center; gap: 10px; }
 .eyebrow b { font-family: var(--display); font-weight: 500; color: var(--amber); }
 .brief h2 { font-size: clamp(28px, 3.4vw, 46px); max-width: 22ch; }
+.exec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 40px; margin: 0 0 28px; }
+.findings + .exec { margin: 32px 0 0; padding-top: 24px; border-top: 1px solid var(--line-2); }
+.exec dt { font-family: var(--display); font-weight: 500; color: var(--titanium); margin-bottom: 6px; }
+.exec dd { margin: 0; color: var(--muted); font-size: 15.5px; }
+.byline { margin-top: 20px; color: var(--muted); font-size: 15px; }
+.byline a { color: var(--cyan); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 860px) { .exec { grid-template-columns: 1fr; } }
 .findings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-2); }
 .finding { padding: 28px 28px 8px 0; display: flex; flex-direction: column; gap: 12px; }
 .finding + .finding { padding-left: 28px; border-left: 1px solid var(--line); }

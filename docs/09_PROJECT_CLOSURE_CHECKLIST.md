@@ -1,5 +1,7 @@
 # 09 · Project closure checklist
 
+> **Historical pre-release checklist (21 December 2026); its publishing steps have since been completed. Unticked device checks were not re-recorded.** Current status: published. Website: https://akashgajjar07-hue.github.io/the-decision-gap/ · Repository: https://github.com/akashgajjar07-hue/the-decision-gap
+
 ✓ = done and verified here · ☐ = Akash's step · ⚠ = outstanding, cannot be done from here
 
 ## Research and content

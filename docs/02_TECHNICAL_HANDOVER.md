@@ -1,5 +1,7 @@
 # 02 · Technical handover
 
+> **Written before publication (21 December 2026).** Current status: published. Website: https://akashgajjar07-hue.github.io/the-decision-gap/ · Repository: https://github.com/akashgajjar07-hue/the-decision-gap
+
 ## Stack
 
 | Layer | Choice | Why |

@@ -1,5 +1,7 @@
 # 06 · GitHub deployment guide (Akash's Mac)
 
+> **Historical first-publication guide; the repository now exists and deploys on every push to main.** Current status: published. Website: https://akashgajjar07-hue.github.io/the-decision-gap/ · Repository: https://github.com/akashgajjar07-hue/the-decision-gap
+
 Everything below was checked against this repository: Node 22, npm scripts in `package.json`, the workflow in `.github/workflows/deploy.yml`, and a local branch called `master` (renamed to `main` in step 6). The repository has **no remote configured**; you create one under your own account. Nothing here force-pushes or overwrites anything.
 
 Suggested repository: `akashgajjar07-hue/the-decision-gap` (on 21 Dec 2026 no public repository of that name existed). Published address will be **https://akashgajjar07-hue.github.io/the-decision-gap/**. If you choose another name, replace `the-decision-gap` in steps 5–9.

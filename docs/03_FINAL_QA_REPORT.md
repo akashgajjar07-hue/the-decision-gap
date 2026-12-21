@@ -1,5 +1,7 @@
 # 03 · Final QA report
 
+> **Historical pre-release report (21 December 2026); statements about pushing, deployment and device to-dos describe that date. Section 8 records the publication release.** Current status: published. Website: https://akashgajjar07-hue.github.io/the-decision-gap/ · Repository: https://github.com/akashgajjar07-hue/the-decision-gap
+
 Date: 21 December 2026 · Build: release candidate 1.0.0-rc.1 (production build served by `npm run preview`) · Engine: Chromium 131 headless (Playwright 1.49.1) on Linux with software WebGL.
 
 A passing test count is not proof of visual correctness. Every changed view below was also looked at by eye, and the visual references were approved only after that review.
@@ -81,3 +83,18 @@ Automated WebKit (Safari's engine) could not run here because the browser downlo
 - External links (53) are listed, not opened.
 - The hero was retained as approved; its visual polish was not advanced in this audit.
 - Visual references are approved for Chromium on Linux only.
+
+## 8. Publication release 1.0.0 (22 December 2026)
+
+Targeted maintenance after an independent audit. Run on macOS with headless Chromium against the local production build.
+
+| Check | Result |
+|---|---|
+| Unit, number, wording and integrity tests (with runtime figures) | 78 / 78 |
+| Figure audit | 621 / 621 |
+| Browser QA | 56 / 56 |
+| axe on both pages at 320, 390, 768 and 1440 px (reduced motion) | 0 violations |
+| Keyboard: the two regions that scroll sideways at 320 and 390 px (benchmark table, command block) | reached by Tab, visible focus, scroll with arrow keys |
+| Approved research files (SHA-256) | unchanged |
+
+Not run: the 54-view visual comparison, scroll and stress audits, real devices, Safari, Firefox or a screen reader. The extended summary changes the `brief` view, so the committed Linux visual references for it are now out of date.

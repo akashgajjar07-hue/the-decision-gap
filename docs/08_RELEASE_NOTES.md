@@ -1,5 +1,15 @@
 # 08 · Release notes
 
+## 1.0.0 — 22 December 2026 (published)
+
+Website: https://akashgajjar07-hue.github.io/the-decision-gap/ · Repository: https://github.com/akashgajjar07-hue/the-decision-gap
+
+- 30-second summary extended with problem, approach, planner implications and limits; author and repository links on both pages.
+- Social preview metadata uses absolute addresses.
+- Evidence Room scrolling tables can be reached and scrolled by keyboard.
+- Stated that intervals are conditional on the demand patterns used, and that the protocol was recorded internally, not externally preregistered. No experimental number changed.
+- Publication statements in the documentation updated; private preparation notes removed from the current tree (they remain in Git history).
+
 ## 1.0.0-rc.1 — 21 December 2026 (release candidate, private preview; not published)
 
 ### Fixed

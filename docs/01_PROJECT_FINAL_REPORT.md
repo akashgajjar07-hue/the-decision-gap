@@ -1,5 +1,7 @@
 # 01 · Project final report
 
+> **Written before publication (21 December 2026).** Current status: published. Website: https://akashgajjar07-hue.github.io/the-decision-gap/ · Repository: https://github.com/akashgajjar07-hue/the-decision-gap
+
 **Project 08 — The Decision Gap.** *What would change the answer?*
 Part of *The Intelligent Chain*, an independent supply chain portfolio by Akash Gajjar. Version 1.0.0-rc.1, 21 December 2026.
 

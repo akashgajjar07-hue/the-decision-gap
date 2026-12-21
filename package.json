@@ -1,7 +1,7 @@
 {
   "name": "the-decision-gap",
   "private": true,
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0",
   "description": "Project 08 \u2014 The Decision Gap. What would change the answer?",
   "type": "module",
   "scripts": {

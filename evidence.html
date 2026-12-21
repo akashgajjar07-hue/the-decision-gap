@@ -6,6 +6,20 @@
 <title>Evidence Room · The Decision Gap · Project 08</title>
 <meta name="description" content="Methods, claim register, corrections, sources, glossary and downloads for Project 08 — The Decision Gap.">
 <meta name="theme-color" content="#F5F7FA">
+<meta property="og:url" content="https://akashgajjar07-hue.github.io/the-decision-gap/evidence.html">
+<meta property="og:title" content="Evidence Room · The Decision Gap">
+<meta property="og:description" content="Methods, claim register, corrections, sources, glossary and downloads for Project 08 — The Decision Gap.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://akashgajjar07-hue.github.io/the-decision-gap/hero-poster.jpg">
+<meta property="og:image:width" content="1600">
+<meta property="og:image:height" content="1000">
+<meta property="og:image:alt" content="The Decision Gap: a human head and a machine head made of points of light, facing each other across a gap">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Evidence Room · The Decision Gap">
+<meta name="twitter:description" content="Methods, claim register, corrections, sources, glossary and downloads for Project 08 — The Decision Gap.">
+<meta name="twitter:image" content="https://akashgajjar07-hue.github.io/the-decision-gap/hero-poster.jpg">
+<meta name="twitter:image:alt" content="The Decision Gap: a human head and a machine head made of points of light, facing each other across a gap">
+<link rel="canonical" href="https://akashgajjar07-hue.github.io/the-decision-gap/evidence.html">
 <link rel="icon" href="./favicon.svg" type="image/svg+xml">
 </head>
 <body class="day">
@@ -52,7 +66,7 @@
           <p class="m-k">In plain language</p>
           <p>We built thousands of small inventory problems in the style of InventoryBench, a published benchmark for ordering decisions. Each problem has a demand history, a supplier that promises delivery in 2 periods, and a profit and holding cost. A standard order-up-to formula decides how much to order each period.</p>
           <p>We then changed one thing at a time: how the formula reads an overdue order, how much demand history it uses, whether a supplier tells it the truth, and whether it projects stock forward. We scored every version on exactly the same problems.</p>
-          <p>The design, the hypotheses and the analysis were written down and frozen before any new problem was generated.</p>
+          <p>The design, the hypotheses and the analysis were written down and frozen before any new problem was generated. That record is internal: it was hashed, but not independently timestamped or externally preregistered. The 95% intervals apply to the demand patterns used here and should not be generalised beyond them.</p>
         </div>
         <details class="m-tech"><summary>Technical detail</summary>
           <ul>
@@ -61,7 +75,8 @@
             <li>Robustness set: 400 paths × 8 delivery scenarios × 3 ratios (seed 20261221), including severe delay: 40% of orders take 5 to 10 periods against a promised 2 (3 to 8 overdue), none lost.</li>
             <li>Score = reward ÷ (unit profit × total demand), floored at 0. It is unitless. 1 is an idealised reference (every unit of demand sold with no holding cost), not necessarily achievable by any policy, even one with perfect foresight. Negative scores (losses) are floored at 0; we report the unfloored score beside it wherever losses occur.</li>
             <li>Uncertainty: paired differences on the same problems; 95% bootstrap intervals with 4,000 draws, resampling the demand path (the cluster that is shared across settings); Holm adjustment across the seven pre-stated hypotheses.</li>
-            <li>Protocol frozen 2026-12-20 11:25:55 UTC (SHA-256 c68878e5…). It precedes the new synthetic generation, but was not registered with an outside body.</li>
+            <li>Scope of the intervals: they treat the 1,000 demand paths as the sample. The paths come from 40 demand-pattern variants, so the intervals are conditional on those patterns and this simulator, and should not be generalised to other demand or other assumptions.</li>
+            <li>Protocol frozen 2026-12-20 11:25:55 UTC (SHA-256 c68878e5…). It was documented and hashed internally before the new synthetic generation. It was not independently timestamped or externally preregistered, so the order of events rests on the project’s own record.</li>
             <li>Checks: rerun byte-for-byte identical (16 of 16 rebuildable outputs); a separate C program matched 90,000 confirmatory and 57,600 robustness results with zero differences; a separately written re-analysis with a different seed agreed with all seven hypotheses to the third decimal.</li>
             <li>What those checks do and do not cover: the 20 restored source files and the 14 result files matched their original SHA-256 checksums before anything ran. Four registered files (the cost-ratio table and three verification files) were assembled by hand in Round 4 and have no script to regenerate them. Project 03's per-history file was used as stored, not rebuilt. This is an internal rerun, not a replication by an outside group.</li>
           </ul>
@@ -97,7 +112,7 @@
           <p>InventoryBench scores ordering policies, including AI agents, on 1,320 problems. We rebuilt all ten of its published scores from the authors' stored orders, then measured two things the headline table does not show. First, accounting: the authors score the standard formula at 0.445 and their Gemini 3 Flash hybrid agent at 0.538. Scored inside the authors' own submission script, which reveals lost orders at once, the same formula reaches 0.521, so most of that published gap comes from how lost orders are counted, not from better ordering. This is our re-analysis, not a figure the authors published, and we ran no AI system. Second, the unreliable-delivery problems of each kind share a single delivery sequence.</p>
           <p>We do not rank our rules against AI agents on all 1,320 problems: the published comparisons use different scoring set-ups. The table keeps only like-for-like cells.</p>
         </div>
-        <div class="tbl-wrap"><table class="data" id="benchTable"></table></div>
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label="InventoryBench reproduction table"><table class="data" id="benchTable"></table></div>
       </div>
     </article>
   </div>
@@ -147,7 +162,7 @@
       <div><dt>Profit to holding cost ratio</dt><dd>How much a sale earns compared with what it costs to hold one unit for a period. At 19 : 1 a missed sale is expensive; at 1 : 1 extra stock hurts as much as a missed sale.</dd></div>
       <div><dt>Demand met (fill)</dt><dd>The share of customer demand served from stock. Here, the average of each problem's share.</dd></div>
       <div><dt>Paired comparison</dt><dd>Two policies scored on exactly the same problems, so the difference is not blurred by different luck.</dd></div>
-      <div><dt>95% interval</dt><dd>A range that would contain the true average difference in about 95 of 100 repeats of the experiment. Here it describes simulation uncertainty, not how a real company would fare.</dd></div>
+      <div><dt>95% interval</dt><dd>A range that would contain the true average difference in about 95 of 100 repeats of the experiment. Here it describes simulation uncertainty, conditional on the demand patterns and assumptions used, not how a real company would fare.</dd></div>
       <div><dt>Bootstrap</dt><dd>Estimating uncertainty by recomputing a result many times on resampled data. We resample whole demand paths because each path is reused across settings.</dd></div>
       <div><dt>Equivalence test</dt><dd>A test of whether an effect is small enough to ignore, here smaller than 0.01 score points. Failing it does not prove the effect is large.</dd></div>
       <div><dt>Value of information</dt><dd>How much expected cost falls if you learn a fact before deciding. It is zero if the answer would not change what you do.</dd></div>
@@ -176,7 +191,7 @@
     <div class="repro">
       <h3 class="er-h3">Rebuild the evidence</h3>
       <p>About six minutes on three cores (Linux, Python 3.13). Full instructions and checksums are in <code>RUN.md</code> inside the evidence package. The key commands:</p>
-<pre><code>git clone https://github.com/TianyiPeng/InventoryBench
+<pre tabindex="0" role="region" aria-label="Commands to reproduce the results"><code>git clone https://github.com/TianyiPeng/InventoryBench
 git -C InventoryBench checkout 62b1f1162f19a41d428d47c6cd4ca431f098f6f3
 pip install numpy==2.5.3 scipy==1.18.1 pandas==3.0.5 pyarrow==26.0.1 duckdb==2.0.1 pyyaml
 bash round4_source/run_all.sh repos InventoryBench out</code></pre>
@@ -210,7 +225,7 @@ bash round4_source/run_all.sh repos InventoryBench out</code></pre>
 </main>
 
 <footer class="foot day-foot">
-  <div class="wrap"><p>Project 08 — The Decision Gap · The Intelligent Chain · Akash Gajjar. Simulated experiments and published research; not advice and not a deployed system. <a href="index.html">Back to the story</a></p></div>
+  <div class="wrap"><p>Project 08 — The Decision Gap · The Intelligent Chain · Akash Gajjar. Simulated experiments and published research; not advice and not a deployed system. <a href="index.html">Back to the story</a> · <a href="https://github.com/akashgajjar07-hue/the-decision-gap" rel="noopener">Code and evidence for this project</a> · <a href="https://github.com/akashgajjar07-hue" rel="noopener">Akash Gajjar on GitHub</a></p></div>
 </footer>
 <script type="module" src="/src/evidence.ts"></script>
 </body>

@@ -6,7 +6,10 @@ Project 08 of *The Intelligent Chain*, an independent supply chain portfolio by 
 Two new simulated experiments, seven earlier investigations and a practical six-question checklist ask one question:
 before buying a smarter model, which part of a supply chain decision is actually failing — the facts, how they are read, the method, or the goal?
 
-> Status: release candidate 1.0.0-rc.1, private preview. Not yet published. Start with `docs/01_PROJECT_FINAL_REPORT.md`; to publish, follow `docs/06_GITHUB_DEPLOYMENT_GUIDE.md`.
+> Status: published, version 1.0.0.
+> **Live website:** https://akashgajjar07-hue.github.io/the-decision-gap/ · **Repository:** https://github.com/akashgajjar07-hue/the-decision-gap · **Author:** [Akash Gajjar](https://github.com/akashgajjar07-hue)
+>
+> Start with `docs/EXECUTIVE_SUMMARY.md`. Files under `docs/` dated 20–21 December 2026 that mention a release candidate or preview are pre-release records.
 
 ## The two experiments in one paragraph each
 
@@ -14,7 +17,7 @@ before buying a smarter model, which part of a supply chain decision is actually
 
 **One Phone Call.** Using the planning engine from Project 04 (a fictional importer during a Hormuz disruption), one true answer from ship line N1 lowered modelled expected cost by AED 5,080 (5,015 to 5,144) in Case B at a 30% refusal rate, before the cost of asking. Believing a 60%-reliable answer as if it were 90% reliable cost AED 2,940 instead. The reliability at which a believed answer stops paying ranged from 51% to 96% across 18 tested settings: there is no universal threshold.
 
-All numbers are simulated. Evidence labels (published, reproduced, confirmatory synthetic, exploratory, illustrative, blocked) are shown beside every figure on the site.
+All experimental results are simulated; none measures real UAE operations. Intervals are conditional on the demand patterns and assumptions used. The protocol was documented and hashed internally, not independently timestamped or externally preregistered. Evidence labels (published, reproduced, confirmatory synthetic, exploratory, illustrative, blocked) are shown beside every figure on the site.
 
 ## What is in this repository
 
@@ -28,7 +31,7 @@ All numbers are simulated. Evidence labels (published, reproduced, confirmatory 
 | `scripts/build_workbook.py`, `scripts/check_workbook.py` | Builds the Excel toolkit and checks every formula against Python after a LibreOffice recalculation |
 | `tests/` | Vitest: every number in the page text and every number the browser computes is checked against the evidence file; wording checks; research-file integrity; teaching-model invariants |
 | `qa/` | Playwright browser QA: six widths, keyboard, reduced motion, console, links, downloads, accessibility; exhaustive figure audit; stress, scroll and visual comparison with approved references (`qa/visual-baseline/`) |
-| `docs/` | Handover documents 01–10 and the executive summary; `docs/reference/` (data manifest, asset licences, glossary, learning guide, recruiter summary, interview prep, LinkedIn text); `docs/history/` |
+| `docs/` | Handover documents 01–10 and the executive summary; `docs/reference/` (data manifest, asset licences, glossary, recruiter summary); `docs/history/` |
 | `.github/workflows/deploy.yml` | GitHub Pages: test, build and deploy on push to `main` |
 | `public/downloads/` | Toolkit, registers, scenario catalogs, source ledger, full evidence package |
 
